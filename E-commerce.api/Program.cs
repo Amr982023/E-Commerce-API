@@ -80,6 +80,37 @@ builder.Services
     .AddPolicy("ManageAccounts", policy =>
         policy.RequireRole("Admin", "Seller", "Customer"));
 
+// ------------------------- CORS -------------------------
+// The storefront is served from its own origin, so the browser sends a preflight for every
+// cross-origin call. Origins come from configuration only (Cors__AllowedOrigins__0, __1, ... in
+// deployment); there is no wildcard, so an origin that is not listed gets no CORS headers and
+// the browser blocks it. Credentials stay off unless a deployment explicitly asks for them: the
+// frontend authenticates with a bearer token, not a cookie.
+const string StorefrontCorsPolicy = "storefront";
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? Array.Empty<string>();
+var allowCredentials = builder.Configuration.GetValue("Cors:AllowCredentials", false);
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(StorefrontCorsPolicy, policy =>
+    {
+        var origins = allowedOrigins
+            .Where(origin => !string.IsNullOrWhiteSpace(origin))
+            .Select(origin => origin.Trim().TrimEnd('/'))
+            .ToArray();
+
+        if (origins.Length > 0)
+            policy.WithOrigins(origins);
+
+        // Authorization and Idempotency-Key both travel on the preflight.
+        policy.AllowAnyHeader().AllowAnyMethod();
+
+        if (allowCredentials && origins.Length > 0)
+            policy.AllowCredentials();
+    });
+});
+
 // ------------------------- Rate limiting -------------------------
 var rateLimitPermit = builder.Configuration.GetValue("RateLimiting:PermitLimit", 5);
 var rateLimitWindowSeconds = builder.Configuration.GetValue("RateLimiting:WindowSeconds", 10);
@@ -126,6 +157,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 
 app.UseHttpsRedirection();
+
+// Before the rate limiter and before routing to the endpoints: a preflight is answered here and
+// never reaches the limiter, so a burst of OPTIONS requests cannot throttle the real call.
+app.UseCors(StorefrontCorsPolicy);
 
 app.UseSerilogRequestLogging();
 
