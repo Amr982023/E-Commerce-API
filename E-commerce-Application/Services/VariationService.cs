@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using E_commerce_Application.Caching;
 using E_commerce_Application.DTOs.VariationDTOs;
+using E_commerce_Application.Interfaces.Caching;
 using E_commerce_Application.Interfaces.Services;
 using E_commerce_Core.DTOS;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
@@ -14,27 +16,50 @@ namespace E_commerce_Application.Services
     public class VariationService : IVariationService
     {
         private readonly IUnitOfWork _uow;
+        private readonly ICacheService _cache;
 
-        public VariationService(IUnitOfWork uow)
+        public VariationService(IUnitOfWork uow, ICacheService cache)
         {
             _uow = uow;
+            _cache = cache;
         }
 
         // Get basic variation by Id
         public async Task<VariationDto?> GetByIdAsync(int id)
         {
+            var cacheKey = CacheKeys.Variation(id);
+
+            var cached = await _cache.GetAsync<VariationDto>(cacheKey);
+            if (cached is not null)
+                return cached;
+
             var variation = await _uow.Variations.GetByIdAsync(id);
-            return variation?.Adapt<VariationDto>();
+            if (variation == null)
+                return null;
+
+            var dto = variation.Adapt<VariationDto>();
+            await _cache.SetAsync(cacheKey, dto);
+
+            return dto;
         }
 
         // Get variation + options
         public async Task<VariationWithOptionsDto?> GetWithOptionsAsync(int variationId)
         {
+            var cacheKey = CacheKeys.VariationWithOptions(variationId);
+
+            var cached = await _cache.GetAsync<VariationWithOptionsDto>(cacheKey);
+            if (cached is not null)
+                return cached;
+
             var variation = await _uow.Variations.GetWithOptionsAsync(variationId);
             if (variation == null)
                 return null;
 
-            return variation.Adapt<VariationWithOptionsDto>();
+            var dto = variation.Adapt<VariationWithOptionsDto>();
+            await _cache.SetAsync(cacheKey, dto);
+
+            return dto;
         }
 
         // Variations available for specific ProductItem
@@ -63,6 +88,7 @@ namespace E_commerce_Application.Services
 
             await _uow.Variations.RenameVariationAsync(variationId, newName);
             await _uow.CompleteAsync();
+            await InvalidateAsync();
             return true;
         }
 
@@ -74,6 +100,7 @@ namespace E_commerce_Application.Services
 
             await _uow.Variations.AddOptionAsync(variationId, optionValue);
             await _uow.CompleteAsync();
+            await InvalidateAsync();
             return true;
         }
 
@@ -82,6 +109,7 @@ namespace E_commerce_Application.Services
         {
             await _uow.Variations.RemoveOptionAsync(variationOptionId);
             await _uow.CompleteAsync();
+            await InvalidateAsync();
             return true;
         }
 
@@ -91,6 +119,8 @@ namespace E_commerce_Application.Services
         {
             return _uow.Variations.GetVariationTreeForProductAsync(productId);
         }
+
+        private Task InvalidateAsync() => _cache.RemoveByPrefixAsync(CacheKeys.VariationPrefix);
     }
 
 }

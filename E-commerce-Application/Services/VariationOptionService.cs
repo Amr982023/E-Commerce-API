@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using E_commerce_Application.Caching;
 using E_commerce_Application.DTOs.VariationOptionDTOs;
+using E_commerce_Application.Interfaces.Caching;
 using E_commerce_Application.Interfaces.Services;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
 using E_commerce_Core.Models;
@@ -14,17 +16,29 @@ namespace E_commerce_Application.Services
     public class VariationOptionService : IVariationOptionService
     {
         private readonly IUnitOfWork _uow;
+        private readonly ICacheService _cache;
 
-        public VariationOptionService(IUnitOfWork uow)
+        public VariationOptionService(IUnitOfWork uow, ICacheService cache)
         {
             _uow = uow;
+            _cache = cache;
         }
 
         // Get options for a specific variation
         public async Task<IEnumerable<VariationOptionDto>> GetOptionsForVariationAsync(int variationId)
         {
+            var cacheKey = CacheKeys.VariationOptions(variationId);
+
+            var cached = await _cache.GetAsync<List<VariationOptionDto>>(cacheKey);
+            if (cached is not null)
+                return cached;
+
             var options = await _uow.VariationOptions.GetOptionsForVariationAsync(variationId);
-            return options.Adapt<IEnumerable<VariationOptionDto>>();
+            var dtos = options.Adapt<List<VariationOptionDto>>();
+
+            await _cache.SetAsync(cacheKey, dtos);
+
+            return dtos;
         }
 
         // Check option existence (prevent duplicates)

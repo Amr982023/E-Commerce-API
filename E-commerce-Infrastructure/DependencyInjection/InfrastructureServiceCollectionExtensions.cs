@@ -8,6 +8,7 @@ using E_commerce_Application.Idempotency;
 using E_commerce_Application.Interfaces.Payments;
 using E_commerce_Application.Options;
 using E_commerce_Infrastructure.BackgroundServices;
+using E_commerce_Infrastructure.Caching;
 using E_commerce_Infrastructure.Idempotency;
 using E_commerce_Infrastructure.Payments;
 using E_commerce_Core.Interfaces;
@@ -64,6 +65,9 @@ namespace E_commerce_Infrastructure.DependencyInjection
                     throw new InvalidOperationException(
                         $"Unknown payment provider '{paymentProvider}'. Supported values: Stripe.");
             }
+
+            // Catalogue caching (Redis when configured, in-memory otherwise)
+            services.AddCatalogueCaching(configuration);
 
             // Idempotency store and background housekeeping
             services.AddScoped<IIdempotencyStore, IdempotencyStore>();

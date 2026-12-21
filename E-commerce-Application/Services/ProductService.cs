@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using E_commerce_Application.Caching;
 using E_commerce_Application.DTOs.ProductDTOs;
 using E_commerce_Application.DTOs.ProductItemDTOs;
+using E_commerce_Application.Interfaces.Caching;
 using E_commerce_Application.Interfaces.Services;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
 using E_commerce_Core.Models;
@@ -15,25 +12,37 @@ namespace E_commerce_Application.Services
     public class ProductService : IProductService
     {
         private readonly IUnitOfWork _uow;
+        private readonly ICacheService _cache;
 
-        public ProductService(IUnitOfWork uow)
+        public ProductService(IUnitOfWork uow, ICacheService cache)
         {
             _uow = uow;
+            _cache = cache;
         }
 
         // Get product by id (simple)
         public async Task<ProductDetailsDto?> GetByIdAsync(int id)
         {
+            var cacheKey = CacheKeys.Product(id);
+
+            var cached = await _cache.GetAsync<ProductDetailsDto>(cacheKey);
+            if (cached is not null)
+                return cached;
+
             var product = await _uow.Products.GetByIdAsync(id);
             if (product == null)
                 return null;
 
-            return product.Adapt<ProductDetailsDto>();
+            var dto = product.Adapt<ProductDetailsDto>();
+            await _cache.SetAsync(cacheKey, dto);
+
+            return dto;
         }
 
         // Search
         public async Task<IEnumerable<ProductDto>> SearchAsync(string term, int limit = 20)
         {
+            // Deliberately not cached: the term space is unbounded and results are cheap to read.
             var products = await _uow.Products.SearchProductsAsync(term, limit);
 
             return products.Adapt<IEnumerable<ProductDto>>();
@@ -42,8 +51,18 @@ namespace E_commerce_Application.Services
         // By Category
         public async Task<IEnumerable<ProductDto>> GetByCategoryAsync(int categoryId)
         {
+            var cacheKey = CacheKeys.ProductsByCategory(categoryId);
+
+            var cached = await _cache.GetAsync<List<ProductDto>>(cacheKey);
+            if (cached is not null)
+                return cached;
+
             var products = await _uow.Products.GetProductsByCategoryAsync(categoryId);
-            return products.Adapt<IEnumerable<ProductDto>>();
+            var dtos = products.Adapt<List<ProductDto>>();
+
+            await _cache.SetAsync(cacheKey, dtos);
+
+            return dtos;
         }
 
         // Best Selling
@@ -62,6 +81,12 @@ namespace E_commerce_Application.Services
         // Get full details
         public async Task<ProductDetailsDto?> GetProductWithDetailsAsync(int id)
         {
+            var cacheKey = CacheKeys.ProductDetails(id);
+
+            var cached = await _cache.GetAsync<ProductDetailsDto>(cacheKey);
+            if (cached is not null)
+                return cached;
+
             var product = await _uow.Products.GetProductWithDetails(id);
             if (product == null)
                 return null;
@@ -76,6 +101,8 @@ namespace E_commerce_Application.Services
             if (product.ProductItems != null)
                 dto.ProductItems = product.ProductItems.Adapt<IEnumerable<ProductItemDto>>();
 
+            await _cache.SetAsync(cacheKey, dto);
+
             return dto;
         }
 
@@ -85,17 +112,29 @@ namespace E_commerce_Application.Services
             _uow.Products.Add(product);
             await _uow.CompleteAsync();
 
+            await InvalidateAsync();
+
             return product.Id;
         }
 
         public async Task<bool> UpdateAsync(int productId, Create_updateProductDto dto)
         {
-            var product = _uow.Products.GetByIdAsync(productId);
+            var product = await _uow.Products.GetByIdAsync(productId);
             if (product == null)
                 return false;
-            var updatedProduct = dto.Adapt<Product>();
-            _uow.Products.Update(updatedProduct);
-           await _uow.CompleteAsync();
+
+            // Copy onto the tracked entity instead of attaching a new one, which previously
+            // left the row untouched (the old code never awaited the lookup).
+            product.Name = dto.Name;
+            product.Description = dto.Description;
+            product.ProductImage = dto.ProductImage;
+            product.CategoryId = dto.CategoryId;
+
+            _uow.Products.Update(product);
+            await _uow.CompleteAsync();
+
+            await InvalidateAsync();
+
             return true;
         }
 
@@ -104,10 +143,20 @@ namespace E_commerce_Application.Services
             var product = await _uow.Products.GetByIdAsync(productId);
             if (product == null)
                 return false;
+
             _uow.Products.Delete(product);
             await _uow.CompleteAsync();
+
+            await InvalidateAsync();
+
             return true;
         }
-    }
 
+        private async Task InvalidateAsync()
+        {
+            // A product write can change every cached catalogue view of it.
+            await _cache.RemoveByPrefixAsync(CacheKeys.ProductPrefix);
+            await _cache.RemoveByPrefixAsync(CacheKeys.VariationPrefix);
+        }
+    }
 }
