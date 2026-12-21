@@ -37,6 +37,9 @@ namespace E_commerce_Application.Services
         }
 
         // REGISTER
+        /// <summary>Role value for a customer, matching the claim mapping in TokenGenerator.</summary>
+        private const short CustomerRole = 2;
+
         public async Task<AccountDto> RegisterAsync(RegisterAccountDto model)
         {
             // validation checks
@@ -100,7 +103,9 @@ namespace E_commerce_Application.Services
                 UserName = model.UserName,
                 Password = hashedPassword,
                 CreatedAt = DateTime.UtcNow,
-                UserRole = model.UserRole,
+                // Never taken from the request: a self-registered account is a customer.
+                // Only an admin can change a role, through UpdateAccountAsync.
+                UserRole = CustomerRole,
                 ShoppingCart = shoppingCart,
                 Addresses = new List<Address> { address },
                 PaymentMethods = new List<PaymentMethod> { paymentMethod }

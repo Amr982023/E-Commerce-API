@@ -142,7 +142,7 @@
             "description": "Creates a customer. countryId and paymentTypeId must exist in your database (payment types are seeded; countries are not).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userName\": \"postman{{$randomInt}}\",\n  \"password\": \"Str0ng!pass1\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Tester\",\n  \"phone\": \"+201000000001\",\n  \"email\": \"postman{{$randomInt}}@example.com\",\n  \"unitNumber\": \"1\",\n  \"street\": \"Test street\",\n  \"region\": \"Cairo\",\n  \"city\": \"Cairo\",\n  \"postalCode\": \"11511\",\n  \"isAddressDefault\": true,\n  \"countryId\": 1,\n  \"paymentTypeId\": 1,\n  \"accountNumber\": \"0000000000001234\",\n  \"provider\": \"Visa\",\n  \"expiryDate\": \"2029-01-01T00:00:00Z\",\n  \"isPaymentMethodDefault\": true,\n  \"userRole\": 2\n}",
+              "raw": "{\n  \"userName\": \"postman{{$randomInt}}\",\n  \"password\": \"Str0ng!pass1\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Tester\",\n  \"phone\": \"+201000000001\",\n  \"email\": \"postman{{$randomInt}}@example.com\",\n  \"unitNumber\": \"1\",\n  \"street\": \"Test street\",\n  \"region\": \"Cairo\",\n  \"city\": \"Cairo\",\n  \"postalCode\": \"11511\",\n  \"isAddressDefault\": true,\n  \"countryId\": 1,\n  \"paymentTypeId\": 1,\n  \"accountNumber\": \"0000000000001234\",\n  \"provider\": \"Visa\",\n  \"expiryDate\": \"2029-01-01T00:00:00Z\",\n  \"isPaymentMethodDefault\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"

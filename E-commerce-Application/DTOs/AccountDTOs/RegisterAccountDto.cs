@@ -14,8 +14,6 @@ namespace E_commerce_Application.Dtos.AccountDTOs
         public required string UserName { get; set; }
         [Required]
         public required string Password { get; set; }
-        [Required]
-        public short UserRole { get; set; }
 
         // User info
         [Required]
