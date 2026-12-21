@@ -11,6 +11,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "E-commerce-Infrastructure",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "E-commerce-Application", "E-commerce-Application\E-commerce-Application.csproj", "{91FAFA14-7CA1-49BD-A92E-89F13A2EBE45}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "E-commerce.UnitTests", "tests\E-commerce.UnitTests\E-commerce.UnitTests.csproj", "{B1A1C0DE-0001-4A1B-9C1D-000000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "E-commerce.IntegrationTests", "tests\E-commerce.IntegrationTests\E-commerce.IntegrationTests.csproj", "{B1A1C0DE-0002-4A1B-9C1D-000000000003}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +37,14 @@ Global
 		{91FAFA14-7CA1-49BD-A92E-89F13A2EBE45}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{91FAFA14-7CA1-49BD-A92E-89F13A2EBE45}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{91FAFA14-7CA1-49BD-A92E-89F13A2EBE45}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1A1C0DE-0001-4A1B-9C1D-000000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1A1C0DE-0001-4A1B-9C1D-000000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1A1C0DE-0001-4A1B-9C1D-000000000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1A1C0DE-0001-4A1B-9C1D-000000000001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1A1C0DE-0002-4A1B-9C1D-000000000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1A1C0DE-0002-4A1B-9C1D-000000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1A1C0DE-0002-4A1B-9C1D-000000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1A1C0DE-0002-4A1B-9C1D-000000000003}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
