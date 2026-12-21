@@ -28,9 +28,8 @@ namespace E_commerce_Application.Services
 
             return lines.Select(line =>
             {
-                var dto = line.Adapt<OrderLineDto>();
-                dto.LineTotal = _uow.OrderLines.CalculateLineTotal(line);
-                return dto;
+                // LineTotal is computed on the DTO from Price and Qty.
+                return line.Adapt<OrderLineDto>();
             });
         }
 
@@ -41,9 +40,7 @@ namespace E_commerce_Application.Services
             if (line == null)
                 return null;
 
-            var dto = line.Adapt<OrderLineDto>();
-            dto.LineTotal = _uow.OrderLines.CalculateLineTotal(line);
-            return dto;
+            return line.Adapt<OrderLineDto>();
         }
 
         // Get line with details (includes)
@@ -53,9 +50,7 @@ namespace E_commerce_Application.Services
             if (line == null)
                 return null;
 
-            var dto = line.Adapt<OrderLineWithDetailsDto>();
-            dto.LineTotal = _uow.OrderLines.CalculateLineTotal(line);
-            return dto;
+            return line.Adapt<OrderLineWithDetailsDto>();
         }
 
         // Add new order line
@@ -72,9 +67,7 @@ namespace E_commerce_Application.Services
             await _uow.OrderLines.AddAsync(line);
             await _uow.CompleteAsync();
 
-            var result = line.Adapt<OrderLineDto>();
-            result.LineTotal = _uow.OrderLines.CalculateLineTotal(line);
-            return result;
+            return line.Adapt<OrderLineDto>();
         }
 
         // Update quantity for a given line

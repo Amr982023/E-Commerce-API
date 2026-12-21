@@ -21,7 +21,9 @@ namespace E_commerce_Application.DTOs.OrderLineDTOs
 
         public decimal Price { get; set; }
         public int Qty { get; set; }
-        public decimal LineTotal { get; set; }
+
+        /// <summary>Price times quantity, computed for the same reason as OrderLineDto.</summary>
+        public decimal LineTotal => Math.Round(Price * Qty, 2, MidpointRounding.AwayFromZero);
 
         public List<ReviewDto>? UserReviews { get; set; }
     }
