@@ -1,4 +1,5 @@
-﻿using E_commerce_Application.DTOs.ShopOrderDTOs;
+﻿using System.Security.Claims;
+using E_commerce_Application.DTOs.ShopOrderDTOs;
 using E_commerce_Application.Interfaces.Services;
 using E_commerce_Core.Consts;
 using Microsoft.AspNetCore.Authorization;
@@ -138,16 +139,39 @@ namespace E_commerce.api.Controllers
 
         // ========================= COMMANDS =========================
         // PUT: api/shoporder/5/cancel
+        // A customer may cancel their own order before it ships; an admin may cancel any order
+        // the lifecycle allows. Reserved stock is returned to the catalogue.
         [HttpPut("{orderId:int}/cancel")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [Authorize(Policy = "ManageOrders")]
-        public async Task<IActionResult> Cancel(int orderId)
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Policy = "ViewOrders")]
+        public async Task<IActionResult> Cancel(int orderId, CancellationToken cancellationToken)
         {
             if (orderId <= 0)
                 return BadRequest("Invalid order ID.");
 
-            await _service.CancelOrderAsync(orderId);
+            await _service.CancelOrderAsync(orderId, CurrentAccountId(), User.IsInRole("Admin"), cancellationToken);
+            return NoContent();
+        }
+
+        // PUT: api/shoporder/5/status/5
+        // Fulfilment transition (packed, shipped, delivered, ...) for admins.
+        [HttpPut("{orderId:int}/status/{status:int}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Policy = "ManageOrders")]
+        public async Task<IActionResult> ChangeStatus(int orderId, int status, CancellationToken cancellationToken)
+        {
+            if (orderId <= 0)
+                return BadRequest("Invalid order ID.");
+
+            if (!Enum.IsDefined(typeof(enOrderStatus), status))
+                return BadRequest("Unknown order status.");
+
+            await _service.ChangeStatusAsync(orderId, (enOrderStatus)status, cancellationToken);
             return NoContent();
         }
 
@@ -230,6 +254,13 @@ namespace E_commerce.api.Controllers
             var avg = await _service.GetAverageOrderValueAsync();
             return Ok(avg);
         }
-    }
+        private int CurrentAccountId()
+        {
+            var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(value, out var accountId) || accountId <= 0)
+                throw new E_commerce_Application.Exceptions.UnauthorizedAppException("The access token does not identify an account.");
 
+            return accountId;
+        }
+    }
 }

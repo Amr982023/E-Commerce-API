@@ -36,6 +36,7 @@ namespace E_commerce_Infrastructure
         public DbSet<UserReview> Reviews { get; set; }
         public DbSet<Payment> Payments { get; set; }
         public DbSet<PaymentWebhookEvent> PaymentWebhookEvents { get; set; }
+        public DbSet<IdempotencyEntry> IdempotencyEntries { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

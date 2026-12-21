@@ -16,6 +16,18 @@ namespace E_commerce_Infrastructure.Repositories
         {
         }
 
+        public async Task<Promotion?> GetByCodeAsync(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                return null;
+
+            var normalized = code.Trim().ToUpperInvariant();
+
+            return await _context.Promotions
+                .Include(p => p.PromotionCategories)
+                .FirstOrDefaultAsync(p => p.Code != null && p.Code.ToUpper() == normalized);
+        }
+
         public async Task<IEnumerable<Promotion>> GetActivePromotionsAsync()
         {
             return await _context.Promotions

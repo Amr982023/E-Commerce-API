@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using E_commerce_Core.Interfaces;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
 using E_commerce_Core.Repository_Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace E_commerce_Infrastructure.Repositories.UOW
 {
@@ -122,6 +123,26 @@ namespace E_commerce_Infrastructure.Repositories.UOW
         public async Task<int> CompleteAsync()
         {
             return await _context.SaveChangesAsync();
+        }
+
+        /* ===================== Transactions ===================== */
+
+        public async Task<T> ExecuteInTransactionAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default)
+        {
+            // The execution strategy retries transient failures (Neon drops idle connections),
+            // and every retry re-runs the whole unit so it stays consistent.
+            var strategy = _context.Database.CreateExecutionStrategy();
+
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+                var result = await operation(cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+
+                return result;
+            });
         }
 
         /* ===================== Dispose ===================== */

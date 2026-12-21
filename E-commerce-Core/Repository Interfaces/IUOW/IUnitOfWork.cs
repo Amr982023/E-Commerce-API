@@ -36,5 +36,12 @@ namespace E_commerce_Core.Interfaces.Unit_Of_Work_Interface
 
         int Complete(); 
         Task<int> CompleteAsync();
+
+        /// <summary>
+        /// Runs <paramref name="operation"/> inside one database transaction and commits it.
+        /// Keeps EF Core transaction types out of the Application layer while still letting a
+        /// use case treat several repository calls as a single unit.
+        /// </summary>
+        Task<T> ExecuteInTransactionAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default);
     }
 }

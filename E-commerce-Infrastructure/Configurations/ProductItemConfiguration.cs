@@ -14,6 +14,8 @@ namespace E_commerce_Infrastructure.Configurations
         public void Configure(EntityTypeBuilder<ProductItem> builder)
         {
             builder.HasKey(pi => pi.Id);
+            // Optimistic concurrency on the row's xmin system column.
+            builder.Property<uint>("xmin").IsRowVersion();
             builder.Property(pi => pi.SKU).IsRequired().HasMaxLength(50);
             builder.HasIndex(pi => pi.SKU).IsUnique();
             builder.Property(pi => pi.ProductImage).HasMaxLength(200);

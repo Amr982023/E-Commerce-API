@@ -4,8 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using E_commerce_Application.Interfaces.Security;
+using E_commerce_Application.Idempotency;
 using E_commerce_Application.Interfaces.Payments;
 using E_commerce_Application.Options;
+using E_commerce_Infrastructure.BackgroundServices;
+using E_commerce_Infrastructure.Idempotency;
 using E_commerce_Infrastructure.Payments;
 using E_commerce_Core.Interfaces;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
@@ -61,6 +64,10 @@ namespace E_commerce_Infrastructure.DependencyInjection
                     throw new InvalidOperationException(
                         $"Unknown payment provider '{paymentProvider}'. Supported values: Stripe.");
             }
+
+            // Idempotency store and background housekeeping
+            services.AddScoped<IIdempotencyStore, IdempotencyStore>();
+            services.AddHostedService<PendingOrderExpiryService>();
 
             // Email Service
             services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));

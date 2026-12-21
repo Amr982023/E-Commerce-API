@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using E_commerce_Application.Interfaces.Services;
 using E_commerce_Application.Services;
 using E_commerce_Application.Options;
+using E_commerce_Application.Pricing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +17,7 @@ namespace E_commerce_Application.DependencyInjection
         public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration configuration)
         {
             services.Configure<PaymentsOptions>(configuration.GetSection(PaymentsOptions.SectionName));
+            services.Configure<PricingOptions>(configuration.GetSection(PricingOptions.SectionName));
 
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IUserService, UserService>();
@@ -39,6 +41,9 @@ namespace E_commerce_Application.DependencyInjection
             services.AddScoped<IUserReviewService, UserReviewService>();
             services.AddScoped<IOrderStatusService, OrderStatusService>();
             services.AddScoped<IPaymentService, PaymentService>();
+            services.AddScoped<IOrderPricingService, OrderPricingService>();
+            services.AddScoped<IStockReservationService, StockReservationService>();
+            services.AddScoped<ICheckoutService, CheckoutService>();
 
             return services;
         }

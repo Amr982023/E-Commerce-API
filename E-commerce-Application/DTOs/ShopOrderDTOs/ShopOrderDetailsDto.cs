@@ -1,8 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using E_commerce_Application.Dtos.OrderLineDTOs;
 
 namespace E_commerce_Application.DTOs.ShopOrderDTOs
@@ -18,9 +13,18 @@ namespace E_commerce_Application.DTOs.ShopOrderDTOs
         public string? StatusName { get; set; }
 
         public decimal OrderTotalCost { get; set; }
-        public DateTime OrderDate { get; set; }
+        public decimal Subtotal { get; set; }
+        public decimal DiscountAmount { get; set; }
+        public decimal ShippingCost { get; set; }
+        public decimal TaxAmount { get; set; }
+        public string Currency { get; set; } = string.Empty;
 
-        public int PaymentMethodId { get; set; }
+        public DateTime OrderDate { get; set; }
+        public DateTime? PaidAt { get; set; }
+        public DateTime? CancelledAt { get; set; }
+
+        /// <summary>Null for gateway payments, where no instrument is stored locally.</summary>
+        public int? PaymentMethodId { get; set; }
         public string? PaymentMethodName { get; set; }
 
         public int ShippingMethodId { get; set; }
@@ -31,5 +35,4 @@ namespace E_commerce_Application.DTOs.ShopOrderDTOs
 
         public IEnumerable<OrderLineDto> Lines { get; set; } = new List<OrderLineDto>();
     }
-
 }

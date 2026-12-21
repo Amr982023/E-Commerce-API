@@ -45,6 +45,7 @@ namespace E_commerce_Infrastructure.Repositories
             return await _context.ShoppingCarts
                 .Include(sc => sc.Items)
                 .ThenInclude(sci => sci.ProductItem)
+                .ThenInclude(pi => pi.Product)
                 .FirstOrDefaultAsync(sc => sc.AccountId == accountId);
         }
 

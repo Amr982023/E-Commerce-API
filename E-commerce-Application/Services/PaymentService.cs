@@ -16,17 +16,20 @@ namespace E_commerce_Application.Services
         private readonly IUnitOfWork _uow;
         private readonly IPaymentGateway _gateway;
         private readonly PaymentsOptions _options;
+        private readonly IStockReservationService _stock;
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
             IUnitOfWork uow,
             IPaymentGateway gateway,
             IOptions<PaymentsOptions> options,
+            IStockReservationService stock,
             ILogger<PaymentService> logger)
         {
             _uow = uow;
             _gateway = gateway;
             _options = options.Value;
+            _stock = stock;
             _logger = logger;
         }
 
@@ -168,19 +171,27 @@ namespace E_commerce_Application.Services
             payment.FailureReason = providerEvent.FailureReason ?? payment.FailureReason;
             payment.UpdatedAt = DateTime.UtcNow;
 
-            var order = await _uow.ShopOrders.GetByIdAsync(payment.ShopOrderId);
+            var order = await _uow.ShopOrders.GetOrderWithDetailsAsync(payment.ShopOrderId);
             if (order is not null)
             {
                 switch (providerEvent.Status)
                 {
                     case enPaymentStatus.Succeeded:
                         if (order.StatusValue == enOrderStatus.Pending)
+                        {
                             order.ChangeStatus(enOrderStatus.Confirmed);
+                            order.PaidAt = DateTime.UtcNow;
+                        }
                         break;
                     case enPaymentStatus.Failed:
                     case enPaymentStatus.Cancelled:
                         if (order.StatusValue == enOrderStatus.Pending)
+                        {
                             order.ChangeStatus(enOrderStatus.FailedPayment);
+                            // Payment will never arrive, so give the units back immediately
+                            // instead of waiting for the expiry sweeper.
+                            await _stock.ReleaseForOrderAsync(order, cancellationToken);
+                        }
                         break;
                     case enPaymentStatus.Refunded:
                         if (order.StatusValue is enOrderStatus.Delivered or enOrderStatus.Returned)

@@ -21,16 +21,33 @@ namespace E_commerce_Infrastructure.Repositories
         {
             var Order = await _context.Orders.FindAsync(orderId);
 
-            if (Order != null)
-                Order.OrderStatusId = (int)enOrderStatus.Cancelled;
+            // ChangeStatus enforces the lifecycle rules and throws DomainRuleException for an
+            // illegal move instead of silently writing a status the workflow forbids.
+            Order?.ChangeStatus(enOrderStatus.Cancelled);
         }
 
         public async Task ConfirmOrderAsync(int orderId)
         {
             var Order = await _context.Orders.FindAsync(orderId);
 
-            if (Order != null)
-                Order.OrderStatusId = (int)enOrderStatus.Confirmed;
+            Order?.ChangeStatus(enOrderStatus.Confirmed);
+        }
+
+        public async Task<ShopOrder?> GetByIdempotencyKeyAsync(int userId, string idempotencyKey)
+        {
+            return await _context.Orders
+                .Include(o => o.OrderLines)
+                .FirstOrDefaultAsync(o => o.UserId == userId && o.IdempotencyKey == idempotencyKey);
+        }
+
+        public async Task<IEnumerable<ShopOrder>> GetExpiredPendingOrdersAsync(DateTime cutoffUtc, int limit)
+        {
+            return await _context.Orders
+                .Include(o => o.OrderLines)
+                .Where(o => o.OrderStatusId == (int)enOrderStatus.Pending && o.OrderDate < cutoffUtc)
+                .OrderBy(o => o.OrderDate)
+                .Take(limit)
+                .ToListAsync();
         }
 
         public async Task<decimal> GetAverageOrderValueAsync()

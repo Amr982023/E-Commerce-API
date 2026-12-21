@@ -11,6 +11,8 @@ namespace E_commerce_Core.Interfaces
     {
         Task<IEnumerable<Promotion>> GetActivePromotionsAsync();
 
+        Task<Promotion?> GetByCodeAsync(string code);
+
         Task<IEnumerable<Promotion>> GetPromotionsForProductAsync(int productId);
 
         Task<IEnumerable<Promotion>> GetPromotionsForProductItemAsync(int productItemId);

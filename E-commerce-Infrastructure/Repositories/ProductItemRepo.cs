@@ -28,6 +28,30 @@ namespace E_commerce_Infrastructure.Repositories
                 .AnyAsync(pi => pi.Id == productItemId && pi.ProductId == productId);
         }
 
+        public async Task<bool> TryReserveStockAsync(int productItemId, int qty)
+        {
+            if (qty <= 0)
+                return false;
+
+            // Single conditional UPDATE: the database decides who gets the last units, so two
+            // concurrent checkouts can never both succeed on a stock of one.
+            var affected = await _context.ProductItems
+                .Where(pi => pi.Id == productItemId && pi.QtyInStock >= qty)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(pi => pi.QtyInStock, pi => pi.QtyInStock - qty));
+
+            return affected == 1;
+        }
+
+        public async Task<int> ReleaseStockAsync(int productItemId, int qty)
+        {
+            if (qty <= 0)
+                return 0;
+
+            return await _context.ProductItems
+                .Where(pi => pi.Id == productItemId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(pi => pi.QtyInStock, pi => pi.QtyInStock + qty));
+        }
+
         public  async Task DecreaseStockAsync(int productItemId, int qty)
         {
             var item = await _context.ProductItems.FindAsync(productItemId);

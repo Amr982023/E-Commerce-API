@@ -20,7 +20,15 @@ namespace E_commerce_Application.Interfaces.Services
         Task<IEnumerable<ShopOrderSummaryDto>> GetPendingOrdersAsync();
         Task<IEnumerable<ShopOrderSummaryDto>> GetOrdersInRangeAsync(DateTime start, DateTime end);
 
-        Task CancelOrderAsync(int orderId);
+        /// <summary>
+        /// Cancels an order. A customer may cancel only their own order and only before it
+        /// ships; an admin may cancel any order the lifecycle allows. Reserved stock is returned.
+        /// </summary>
+        Task CancelOrderAsync(int orderId, int accountId, bool isAdmin, CancellationToken cancellationToken = default);
+
+        /// <summary>Moves an order to the next fulfilment state, enforcing the lifecycle.</summary>
+        Task ChangeStatusAsync(int orderId, enOrderStatus next, CancellationToken cancellationToken = default);
+
         Task ConfirmOrderAsync(int orderId);
         Task SetShippingMethodAsync(int orderId, int shippingMethodId);
         Task SetPaymentMethodAsync(int orderId, int paymentMethodId);

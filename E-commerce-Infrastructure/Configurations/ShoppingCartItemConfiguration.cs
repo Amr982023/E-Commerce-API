@@ -14,6 +14,8 @@ namespace E_commerce_Infrastructure.Configurations
         public void Configure(EntityTypeBuilder<ShoppingCartItem> builder)
         {
             builder.HasKey(sci => sci.Id);
+            // Optimistic concurrency on the row's xmin system column.
+            builder.Property<uint>("xmin").IsRowVersion();
             builder.Property(sci => sci.Qty).IsRequired();
             builder.Property(sci => sci.ShoppingCartId).IsRequired();
             builder.HasIndex(sci => sci.ShoppingCartId);
