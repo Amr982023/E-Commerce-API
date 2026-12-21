@@ -1,4 +1,4 @@
--- AMR storefront demo data.
+-- Amr Store demo data.
 -- Load after the API has created the schema: psql "$CONN" -f demo/seed-demo.sql
 BEGIN;
 

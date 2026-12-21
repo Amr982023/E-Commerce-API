@@ -28,9 +28,11 @@ export function ProductCard({ product, eager }: { product: ProductCardModel; eag
         )}
       </div>
 
-      <div className="mt-3.5 flex items-baseline justify-between gap-3">
+      {/* Two columns at 390px leave ~160px per card, and a price range does not fit beside the
+          name there, so the price drops to its own line on narrow screens. */}
+      <div className="mt-3.5 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
         <h3 className="text-[14px] font-normal tracking-[-0.005em] text-ink">{product.name}</h3>
-        <p className="shrink-0 text-[13px] tabular-nums text-ink-soft">
+        <p className="text-[13px] tabular-nums text-ink-soft sm:shrink-0">
           {formatPriceRange(product.price, product.maxPrice)}
         </p>
       </div>

@@ -1,5 +1,6 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { Wordmark } from './Wordmark'
 
 const links = [
   { to: '/admin', label: 'Overview', end: true, adminOnly: false },
@@ -18,8 +19,8 @@ export function AdminLayout() {
       <div className="flex min-h-screen flex-col lg:flex-row">
         <aside className="border-b border-line bg-paper lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between px-5 py-4 lg:block lg:px-6 lg:py-7">
-            <Link to="/admin" className="font-display text-[20px] tracking-[0.22em]">
-              AMR
+            <Link to="/admin" className="text-ink" aria-label="Amr Store, admin">
+              <Wordmark size="sm" />
             </Link>
             <p className="eyebrow mt-1 hidden lg:block">Studio admin</p>
             <Link to="/" className="text-[11px] uppercase tracking-[0.12em] text-muted hover:text-ink lg:mt-4 lg:block">

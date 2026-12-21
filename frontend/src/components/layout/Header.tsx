@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import type { CategoryNode } from '../../types'
 import { Container } from './Container'
+import { Wordmark } from './Wordmark'
 
 export function Header() {
   const { account, isStaff, logout } = useAuth()
@@ -88,8 +89,8 @@ export function Header() {
               </button>
             </div>
 
-            <Link to="/" className="flex items-baseline gap-2">
-              <span className="font-display text-[26px] tracking-[0.24em] text-ink md:text-[28px]">AMR</span>
+            <Link to="/" className="flex items-baseline gap-2 text-ink" aria-label="Amr Store, home">
+              <Wordmark />
             </Link>
 
             <nav className="hidden items-center gap-7 md:flex">
@@ -185,7 +186,7 @@ export function Header() {
       {menuOpen && (
         <div className="fixed inset-0 z-50 bg-paper md:hidden">
           <div className="flex h-16 items-center justify-between border-b border-line px-5">
-            <span className="font-display text-[22px] tracking-[0.24em]">AMR</span>
+            <Wordmark size="lg" />
             <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
                 <path d="M6 6l12 12M18 6L6 18" />
