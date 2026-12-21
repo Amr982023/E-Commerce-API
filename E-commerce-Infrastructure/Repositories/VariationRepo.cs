@@ -37,7 +37,10 @@ namespace E_commerce_Infrastructure.Repositories
         public async Task<IEnumerable<Variation>> GetVariationsForProductAsync(int productId)
         {
             return await _context.Variations
-                .Where(v => v.Category.Products.Any(pcp => pcp.ProductItems.Any(pi => pi.Id == productId)))
+                // The variations this product's items actually carry. Walking the category
+                // tree instead misses every product filed under a leaf category, and comparing
+                // the item id against the product id is wrong on top of that.
+                .Where(v => v.Options.Any(option => option.Configurations.Any(c => c.ProductItem.ProductId == productId)))
                 .Distinct()
                 .AsNoTracking()
                 .ToListAsync();
@@ -46,7 +49,7 @@ namespace E_commerce_Infrastructure.Repositories
         public async Task<IEnumerable<VariationWithOptionsDto>> GetVariationTreeForProductAsync(int productId)
         {
             return await _context.Variations
-                .Where(v => v.Category.Products.Any(pcp => pcp.ProductItems.Any(pi => pi.Id == productId)))
+                .Where(v => v.Options.Any(option => option.Configurations.Any(c => c.ProductItem.ProductId == productId)))
                 .Select(v => new VariationWithOptionsDto
                 {
                     VariationId = v.Id,
