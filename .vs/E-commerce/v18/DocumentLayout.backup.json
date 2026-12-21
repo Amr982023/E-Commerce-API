@@ -3,12 +3,12 @@
   "WorkspaceRootPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{2ECB7DFB-2231-476B-A456-FEBCEB2A53A5}|E-commerce.api\\E-commerce.api.csproj|d:\\bussiness\\ecommerce\\e-commerce-api\\e-commerce.api\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{2ECB7DFB-2231-476B-A456-FEBCEB2A53A5}|E-commerce.api\\E-commerce.api.csproj|solutionrelative:e-commerce.api\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{2ECB7DFB-2231-476B-A456-FEBCEB2A53A5}|E-commerce.api\\E-commerce.api.csproj|d:\\bussiness\\ecommerce\\e-commerce-api\\e-commerce.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
       "RelativeMoniker": "D:0:0:{2ECB7DFB-2231-476B-A456-FEBCEB2A53A5}|E-commerce.api\\E-commerce.api.csproj|solutionrelative:e-commerce.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2ECB7DFB-2231-476B-A456-FEBCEB2A53A5}|E-commerce.api\\E-commerce.api.csproj|d:\\bussiness\\ecommerce\\e-commerce-api\\e-commerce.api\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{2ECB7DFB-2231-476B-A456-FEBCEB2A53A5}|E-commerce.api\\E-commerce.api.csproj|solutionrelative:e-commerce.api\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Infrastructure\\Migrations\\20260121114806_UpdatesOnConfigurationsAddIndexing.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
@@ -21,30 +21,29 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "appsettings.Development.json",
               "DocumentMoniker": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce.api\\appsettings.Development.json",
               "RelativeDocumentMoniker": "E-commerce.api\\appsettings.Development.json",
               "ToolTip": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce.api\\appsettings.Development.json",
               "RelativeToolTip": "E-commerce.api\\appsettings.Development.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAaAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAADSAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-12-21T15:47:14.978Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-21T15:47:14.978Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "appsettings.json",
               "DocumentMoniker": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce.api\\appsettings.json",
               "RelativeDocumentMoniker": "E-commerce.api\\appsettings.json",
               "ToolTip": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce.api\\appsettings.json",
               "RelativeToolTip": "E-commerce.api\\appsettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAaAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAADSAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2026-12-21T15:44:57.249Z",
               "EditorCaption": ""
@@ -59,8 +58,7 @@
               "RelativeToolTip": "..\\..\\..\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Infrastructure\\Migrations\\20260121114806_UpdatesOnConfigurationsAddIndexing.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAnAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-21T15:44:40.552Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-21T15:44:40.552Z"
             }
           ]
         }

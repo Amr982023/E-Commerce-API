@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("E-commerce.IntegrationTests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+83c8deb4dd5a465543689799bd0e55bb7a498aca")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f037c1891bce9749759352262b40d12c3b0ea209")]
 [assembly: System.Reflection.AssemblyProductAttribute("E-commerce.IntegrationTests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("E-commerce.IntegrationTests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

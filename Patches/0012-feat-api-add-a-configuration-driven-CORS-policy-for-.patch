@@ -1,0 +1,109 @@
+From 3dbddd3fe67bceaad796d1de9acd0ef0c509a832 Mon Sep 17 00:00:00 2001
+From: Frontend work <dev@example.com>
+Date: Mon, 21 Dec 2026 17:55:33 +0200
+Subject: [PATCH 12/13] feat(api): add a configuration-driven CORS policy for
+ the storefront
+
+The storefront is served from its own origin (Vercel) while the API lives on another
+(MonsterASP), so every browser call is cross-origin. There was no CORS configuration at all,
+so each preflight failed and the storefront could not talk to the API in production.
+
+A named policy, "storefront", now allows the origins listed in Cors:AllowedOrigins and nothing
+else: there is no wildcard, so an origin that is not listed receives no CORS headers and the
+browser blocks it. Production origins come from an environment variable
+(Cors__AllowedOrigins__0, __1, ...), never from source; the empty list in appsettings.json is the
+safe default. Any header and method are allowed because the frontend sends Authorization on
+every call and Idempotency-Key on checkout and payment intents. Credentials stay off unless
+Cors:AllowCredentials is set, because the frontend authenticates with a bearer token and does not
+need cookies.
+
+UseCors is placed after UseHttpsRedirection and before UseRateLimiter and the endpoints, so a
+preflight is answered and short-circuited before the limiter sees it: a burst of OPTIONS requests
+cannot spend a caller's rate limit.
+
+Verified against the running API:
+- OPTIONS /api/product/search with Origin https://nour-storefront.vercel.app returned 204 with
+  Access-Control-Allow-Origin: https://nour-storefront.vercel.app,
+  Access-Control-Allow-Methods: GET, Access-Control-Allow-Headers: authorization, Vary: Origin.
+- OPTIONS /api/checkout from http://localhost:5173 returned 204 with
+  Access-Control-Allow-Headers: authorization,idempotency-key,content-type.
+- The same preflight from https://evil.example returned 204 with no Access-Control-* header.
+- A GET with a configured Origin returned 200 with Access-Control-Allow-Origin set.
+- With RateLimiting:PermitLimit=1, six preflights to /api/checkout all returned 204 while three
+  real POSTs returned 401, 429, 429, which shows the preflight is answered before the limiter.
+---
+ E-commerce.api/Program.cs       | 35 +++++++++++++++++++++++++++++++++
+ E-commerce.api/appsettings.json |  4 ++++
+ 2 files changed, 39 insertions(+)
+
+diff --git a/E-commerce.api/Program.cs b/E-commerce.api/Program.cs
+index 375a83d..cb405d8 100644
+--- a/E-commerce.api/Program.cs
++++ b/E-commerce.api/Program.cs
+@@ -80,6 +80,37 @@ builder.Services
+     .AddPolicy("ManageAccounts", policy =>
+         policy.RequireRole("Admin", "Seller", "Customer"));
+ 
++// ------------------------- CORS -------------------------
++// The storefront is served from its own origin, so the browser sends a preflight for every
++// cross-origin call. Origins come from configuration only (Cors__AllowedOrigins__0, __1, ... in
++// deployment); there is no wildcard, so an origin that is not listed gets no CORS headers and
++// the browser blocks it. Credentials stay off unless a deployment explicitly asks for them: the
++// frontend authenticates with a bearer token, not a cookie.
++const string StorefrontCorsPolicy = "storefront";
++var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
++    ?? Array.Empty<string>();
++var allowCredentials = builder.Configuration.GetValue("Cors:AllowCredentials", false);
++
++builder.Services.AddCors(options =>
++{
++    options.AddPolicy(StorefrontCorsPolicy, policy =>
++    {
++        var origins = allowedOrigins
++            .Where(origin => !string.IsNullOrWhiteSpace(origin))
++            .Select(origin => origin.Trim().TrimEnd('/'))
++            .ToArray();
++
++        if (origins.Length > 0)
++            policy.WithOrigins(origins);
++
++        // Authorization and Idempotency-Key both travel on the preflight.
++        policy.AllowAnyHeader().AllowAnyMethod();
++
++        if (allowCredentials && origins.Length > 0)
++            policy.AllowCredentials();
++    });
++});
++
+ // ------------------------- Rate limiting -------------------------
+ var rateLimitPermit = builder.Configuration.GetValue("RateLimiting:PermitLimit", 5);
+ var rateLimitWindowSeconds = builder.Configuration.GetValue("RateLimiting:WindowSeconds", 10);
+@@ -127,6 +158,10 @@ if (!app.Environment.IsDevelopment())
+ 
+ app.UseHttpsRedirection();
+ 
++// Before the rate limiter and before routing to the endpoints: a preflight is answered here and
++// never reaches the limiter, so a burst of OPTIONS requests cannot throttle the real call.
++app.UseCors(StorefrontCorsPolicy);
++
+ app.UseSerilogRequestLogging();
+ 
+ app.UseRateLimiter();
+diff --git a/E-commerce.api/appsettings.json b/E-commerce.api/appsettings.json
+index ff07e44..f5a75b1 100644
+--- a/E-commerce.api/appsettings.json
++++ b/E-commerce.api/appsettings.json
+@@ -24,6 +24,10 @@
+     }
+   },
+   "AllowedHosts": "*",
++  "Cors": {
++    "AllowedOrigins": [],
++    "AllowCredentials": false
++  },
+   "Payments": {
+     "Provider": "Stripe",
+     "Currency": "EGP",
+-- 
+2.34.1
+
