@@ -1,6 +1,7 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using E_commerce_Application.Dtos.AccountDTOs;
+using E_commerce_Application.Exceptions;
 using E_commerce_Application.DTOs.AccountDTOs;
 using E_commerce_Application.DTOs.AuthDTOs;
 using E_commerce_Application.DTOs.UserDTOs;
@@ -105,6 +106,8 @@ namespace E_commerce.api.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<AccountWithDetailsDto>> GetWithDetails(int id)
         {
+            EnsureSelfOrAdmin(id);
+
             var account = await _accountService.GetWithDetailsAsync(id);
             if (account == null)
                 return NotFound();
@@ -151,6 +154,9 @@ namespace E_commerce.api.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
+            // A caller may only change their own password; an admin may reset anyone's.
+            EnsureSelfOrAdmin(id);
+
             var success = await _accountService.ChangePasswordAsync(id, model.OldPassword, model.NewPassword);
             if (!success)
                 return BadRequest("Failed to change password. Check old password or account id.");
@@ -170,7 +176,10 @@ namespace E_commerce.api.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var success = await _accountService.UpdateAccountAsync(id, model);
+            EnsureSelfOrAdmin(id);
+
+            // Role changes are admin-only; the flag stops a customer promoting themselves.
+            var success = await _accountService.UpdateAccountAsync(id, model, User.IsInRole("Admin"));
             if (!success)
                 return NotFound();
 
@@ -210,6 +219,19 @@ namespace E_commerce.api.Controllers
             return Ok(exists);
         }
 
-    }
+        /// <summary>
+        /// Resource check for account endpoints: the caller is the account owner or an admin.
+        /// Without this, any authenticated user could read another account's addresses and
+        /// payment methods or change their password by guessing an id.
+        /// </summary>
+        private void EnsureSelfOrAdmin(int accountId)
+        {
+            if (User.IsInRole("Admin"))
+                return;
 
+            var current = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(current, out var callerId) || callerId != accountId)
+                throw new ForbiddenException("You can only access your own account.");
+        }
+    }
 }

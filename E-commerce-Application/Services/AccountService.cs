@@ -125,9 +125,13 @@ namespace E_commerce_Application.Services
             if (account == null)
                 return null;
 
-            account.Password = string.Empty; // Hide password
-
-            
+            // Upgrade a hash created with older parameters, now that the password is verified.
+            if (_PasswordHasher.NeedsRehash(account.Password))
+            {
+                account.Password = _PasswordHasher.Hash(password);
+                _uow.Accounts.Update(account);
+                await _uow.CompleteAsync();
+            }
 
             await _emailService.SendMessageAsync(
                 account.User.Email,
@@ -193,7 +197,7 @@ namespace E_commerce_Application.Services
         }
 
         // UPDATE ACCOUNT INFO
-        public async Task<bool> UpdateAccountAsync(int accountId, UpdateAccountDto model)
+        public async Task<bool> UpdateAccountAsync(int accountId, UpdateAccountDto model, bool allowRoleChange = false)
         {
             var acc = await _uow.Accounts.GetByIdAsync(accountId);
             if (acc == null)
@@ -205,7 +209,7 @@ namespace E_commerce_Application.Services
             if (!string.IsNullOrEmpty(model.Phone))
                 acc.User.Phone = model.Phone;
 
-            if (model.UserRole.HasValue)
+            if (model.UserRole.HasValue && allowRoleChange)
                 acc.UserRole = model.UserRole.Value;
 
             _uow.Accounts.Update(acc);

@@ -25,7 +25,11 @@ namespace E_commerce_Application.Interfaces.Services
 
         // Update
         Task<bool> ChangePasswordAsync(int accountId, string oldPassword, string newPassword);
-        Task<bool> UpdateAccountAsync(int accountId, UpdateAccountDto model);
+        /// <summary>
+        /// Updates contact details. The role is only changed when <paramref name="allowRoleChange"/>
+        /// is true, so a customer cannot promote themselves to admin through their own profile.
+        /// </summary>
+        Task<bool> UpdateAccountAsync(int accountId, UpdateAccountDto model, bool allowRoleChange = false);
 
         // Delete
         Task<bool> DeleteAccountAsync(int accountId);
