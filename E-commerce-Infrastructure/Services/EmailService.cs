@@ -1,50 +1,67 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Mail;
 using System.Net;
-using System.Text;
-using System.Threading.Tasks;
+using System.Net.Mail;
+using E_commerce_Application.Options;
 using E_commerce_Core.Repository_Interfaces;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace E_commerce_Infrastructure.Services
 {
-    internal class EmailService : IEmailService
+    /// <summary>
+    /// SMTP implementation of <see cref="IEmailService"/>. Credentials are read from
+    /// <see cref="EmailOptions"/>; when the section is not configured the service logs and
+    /// returns instead of throwing, so a missing mail server never breaks a business flow.
+    /// </summary>
+    public class EmailService : IEmailService
     {
-        public async Task SendMessageAsync(string toEmail, string Message)
+        private readonly EmailOptions _options;
+        private readonly ILogger<EmailService> _logger;
+
+        public EmailService(IOptions<EmailOptions> options, ILogger<EmailService> logger)
         {
-            // Sender information
-            var fromAddress = new MailAddress("someoneegy2018@gmail.com", "Amr Bank System");
-            string fromPassword = "ptujpywvixcutxur"; // App Password from Gmail
-
-            // Reciever information
-            var toAddress = new MailAddress(toEmail);
-
-            // Message Content
-            string subject = "Message from Amr Bank";
-            string body = Message;
-
-            // SMTP Settings
-            var smtp = new SmtpClient
-            {
-                Host = "smtp.gmail.com",
-                Port = 587,
-                EnableSsl = true,
-                DeliveryMethod = SmtpDeliveryMethod.Network,
-                UseDefaultCredentials = false,
-                Credentials = new NetworkCredential(fromAddress.Address, fromPassword)
-            };
-
-            // Send Message
-            using (var message = new MailMessage(fromAddress, toAddress)
-            {
-                Subject = subject,
-                Body = body
-            })
-            {
-                await smtp.SendMailAsync(message);
-            }
+            _options = options.Value;
+            _logger = logger;
         }
 
+        public async Task SendMessageAsync(string toEmail, string Message)
+        {
+            if (!_options.IsConfigured)
+            {
+                _logger.LogWarning(
+                    "Email is not configured (missing Email:Host or Email:FromAddress); skipping message to {Recipient}.",
+                    toEmail);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(toEmail))
+            {
+                _logger.LogWarning("Skipping email send because the recipient address is empty.");
+                return;
+            }
+
+            var fromAddress = new MailAddress(_options.FromAddress, _options.FromDisplayName);
+            var toAddress = new MailAddress(toEmail);
+
+            using var smtp = new SmtpClient
+            {
+                Host = _options.Host,
+                Port = _options.Port,
+                EnableSsl = _options.UseSsl,
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                UseDefaultCredentials = false,
+                Timeout = Math.Clamp(_options.TimeoutSeconds, 1, 300) * 1000,
+                Credentials = string.IsNullOrWhiteSpace(_options.UserName)
+                    ? CredentialCache.DefaultNetworkCredentials
+                    : new NetworkCredential(_options.UserName, _options.Password)
+            };
+
+            using var message = new MailMessage(fromAddress, toAddress)
+            {
+                Subject = "Message from E-Commerce",
+                Body = Message
+            };
+
+            await smtp.SendMailAsync(message);
+        }
     }
 }

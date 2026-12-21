@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using E_commerce_Application.Interfaces.Security;
+using E_commerce_Application.Options;
 using E_commerce_Core.Interfaces;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
 using E_commerce_Core.Repository_Interfaces;
@@ -37,6 +38,7 @@ namespace E_commerce_Infrastructure.DependencyInjection
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             // Email Service
+            services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
             services.AddScoped<IEmailService, EmailService>();
           
             return services;

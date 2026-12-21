@@ -12,6 +12,7 @@ using E_commerce_Application.Interfaces.Security;
 using E_commerce_Application.Interfaces.Services;
 using E_commerce_Application.Validation;
 using E_commerce_Core.Interfaces;
+using E_commerce_Core.Repository_Interfaces;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
 using E_commerce_Core.Models;
 
@@ -25,12 +26,14 @@ namespace E_commerce_Application.Services
         private readonly IUnitOfWork _uow;
         private readonly ITokenGenerator _tokenGenerator;
         private readonly IPasswordHasher _PasswordHasher;
+        private readonly IEmailService _emailService;
 
-        public AccountService(IUnitOfWork uow,ITokenGenerator tokenService, IPasswordHasher PasswordHasher)
+        public AccountService(IUnitOfWork uow, ITokenGenerator tokenService, IPasswordHasher PasswordHasher, IEmailService emailService)
         {
             _uow = uow;
             _tokenGenerator = tokenService;
             _PasswordHasher = PasswordHasher;
+            _emailService = emailService;
         }
 
         // REGISTER
@@ -107,7 +110,7 @@ namespace E_commerce_Application.Services
 
             await _uow.CompleteAsync();
 
-            await _uow.EmailService.SendMessageAsync(
+            await _emailService.SendMessageAsync(
                 user.Email,
                $"Welcome to E-Commerce Platform \nHello {account.User.FullName},\n\nThank you for registering an account with us. We're excited to have you on board!\n\nBest regards,\nE-Commerce Team"
             );
@@ -126,7 +129,7 @@ namespace E_commerce_Application.Services
 
             
 
-            await _uow.EmailService.SendMessageAsync(
+            await _emailService.SendMessageAsync(
                 account.User.Email,
                $"Login Alert \nHello {account.User.FirstName},\n\nWe noticed a login to your account. If this was you, no further action is needed. If you did not log in, please reset your password immediately.\n\nBest regards,\nE-Commerce Team"
             );
@@ -229,7 +232,7 @@ namespace E_commerce_Application.Services
             _uow.Accounts.Update(account);
             await _uow.CompleteAsync();
 
-           await _uow.EmailService.SendMessageAsync(
+           await _emailService.SendMessageAsync(
                 account.User.Email,
                 "Password Changed Your account password has been successfully changed."
             );
@@ -247,7 +250,7 @@ namespace E_commerce_Application.Services
             _uow.Accounts.Delete(account);
             await _uow.CompleteAsync();
 
-            await _uow.EmailService.SendMessageAsync(
+            await _emailService.SendMessageAsync(
                 account.User.Email,
                 "Account Deleted \nYour account has been successfully deleted."
             );

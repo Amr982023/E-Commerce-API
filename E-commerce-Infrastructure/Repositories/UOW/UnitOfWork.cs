@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using E_commerce_Core.Interfaces;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
 using E_commerce_Core.Repository_Interfaces;
-using E_commerce_Infrastructure.Services;
 
 namespace E_commerce_Infrastructure.Repositories.UOW
 {
@@ -18,12 +17,6 @@ namespace E_commerce_Infrastructure.Repositories.UOW
         {
             _context = context;
         }
-
-        /* ===================== Services ===================== */
-
-        private IEmailService _emailService;
-        public IEmailService EmailService =>
-            _emailService ??= new EmailService();
 
         /* ===================== Repositories ===================== */
 

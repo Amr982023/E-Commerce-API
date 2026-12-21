@@ -10,7 +10,6 @@ namespace E_commerce_Core.Interfaces.Unit_Of_Work_Interface
     public interface IUnitOfWork : IDisposable
     {
         //another interfaces
-         IEmailService EmailService { get; }
          IAccount Accounts { get; }
          IAddress Addresses { get; }
          ICountry Countries { get; }
