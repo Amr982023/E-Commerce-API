@@ -11,3 +11,17 @@ D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Core\obj\Debug\net
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.pdb
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Core\obj\Debug\net9.0\ref\E-commerce-Domain.dll
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.csproj.AssemblyReference.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\bin\Debug\net9.0\E-commerce-Domain.deps.json
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\bin\Debug\net9.0\E-commerce-Domain.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\bin\Debug\net9.0\E-commerce-Domain.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.csproj.AssemblyReference.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.AssemblyInfoInputs.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.AssemblyInfo.cs
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.csproj.CoreCompileInputs.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.sourcelink.json
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\refint\E-commerce-Domain.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commerce-Domain.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\ref\E-commerce-Domain.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Core\obj\Debug\net9.0\E-commer.089121D9.Up2Date

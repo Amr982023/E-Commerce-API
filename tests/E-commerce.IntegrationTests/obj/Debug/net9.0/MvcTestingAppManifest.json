@@ -1,0 +1,6 @@
+{
+  "E-commerce-Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Application",
+  "E-commerce-Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core",
+  "E-commerce-Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Infrastructure",
+  "E-commerce.api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce.api"
+}

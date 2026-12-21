@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Infrastructure\\E-commerce-Infrastructure.csproj": {}
+    "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Infrastructure\\E-commerce-Infrastructure.csproj": {}
   },
   "projects": {
-    "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Application\\E-commerce-Application.csproj": {
+    "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Application\\E-commerce-Application.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Application\\E-commerce-Application.csproj",
+        "projectUniqueName": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Application\\E-commerce-Application.csproj",
         "projectName": "E-commerce-Application",
-        "projectPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Application\\E-commerce-Application.csproj",
-        "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Application\\obj\\",
+        "projectPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Application\\E-commerce-Application.csproj",
+        "packagesPath": "C:\\Users\\amr98\\.nuget\\packages\\",
+        "outputPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Application\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
-          "D:\\Microsoft Visual Studio\\NuGetPackages"
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\amr98\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -30,10 +30,11 @@
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {
-              "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Core\\E-commerce-Domain.csproj": {
-                "projectPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Core\\E-commerce-Domain.csproj"
+              "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core\\E-commerce-Domain.csproj": {
+                "projectPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core\\E-commerce-Domain.csproj"
               }
             }
           }
@@ -48,10 +49,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
             "Mapster": {
@@ -74,6 +76,20 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -82,24 +98,24 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Core\\E-commerce-Domain.csproj": {
+    "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core\\E-commerce-Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Core\\E-commerce-Domain.csproj",
+        "projectUniqueName": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core\\E-commerce-Domain.csproj",
         "projectName": "E-commerce-Domain",
-        "projectPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Core\\E-commerce-Domain.csproj",
-        "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Core\\obj\\",
+        "projectPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core\\E-commerce-Domain.csproj",
+        "packagesPath": "C:\\Users\\amr98\\.nuget\\packages\\",
+        "outputPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
-          "D:\\Microsoft Visual Studio\\NuGetPackages"
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\amr98\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -112,6 +128,7 @@
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {}
           }
@@ -126,10 +143,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
             "Mapster": {
@@ -148,29 +166,43 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Infrastructure\\E-commerce-Infrastructure.csproj": {
+    "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Infrastructure\\E-commerce-Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Infrastructure\\E-commerce-Infrastructure.csproj",
+        "projectUniqueName": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Infrastructure\\E-commerce-Infrastructure.csproj",
         "projectName": "E-commerce-Infrastructure",
-        "projectPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Infrastructure\\E-commerce-Infrastructure.csproj",
-        "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Infrastructure\\obj\\",
+        "projectPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Infrastructure\\E-commerce-Infrastructure.csproj",
+        "packagesPath": "C:\\Users\\amr98\\.nuget\\packages\\",
+        "outputPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
-          "D:\\Microsoft Visual Studio\\NuGetPackages"
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\amr98\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -183,13 +215,14 @@
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {
-              "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Application\\E-commerce-Application.csproj": {
-                "projectPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Application\\E-commerce-Application.csproj"
+              "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Application\\E-commerce-Application.csproj": {
+                "projectPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Application\\E-commerce-Application.csproj"
               },
-              "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Core\\E-commerce-Domain.csproj": {
-                "projectPath": "D:\\cyber security\\fundamentals\\Projects\\E-commerce\\E-commerce-Core\\E-commerce-Domain.csproj"
+              "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core\\E-commerce-Domain.csproj": {
+                "projectPath": "D:\\bussiness\\Ecommerce\\E-Commerce-API\\E-commerce-Core\\E-commerce-Domain.csproj"
               }
             }
           }
@@ -204,17 +237,20 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
             "Microsoft.EntityFrameworkCore": {
               "target": "Package",
               "version": "[9.0.11, )"
             },
-            "Microsoft.EntityFrameworkCore.SqlServer": {
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
               "target": "Package",
               "version": "[9.0.11, )"
             },
@@ -223,6 +259,22 @@
               "suppressParent": "All",
               "target": "Package",
               "version": "[9.0.11, )"
+            },
+            "Microsoft.Extensions.Hosting.Abstractions": {
+              "target": "Package",
+              "version": "[9.0.11, )"
+            },
+            "Npgsql.EntityFrameworkCore.PostgreSQL": {
+              "target": "Package",
+              "version": "[9.0.4, )"
+            },
+            "StackExchange.Redis": {
+              "target": "Package",
+              "version": "[2.13.26, )"
+            },
+            "Stripe.net": {
+              "target": "Package",
+              "version": "[49.2.0, )"
             }
           },
           "imports": [
@@ -236,12 +288,26 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[9.0.20, 9.0.20]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

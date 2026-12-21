@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>E_commerce.api</RootNamespace>
+    <UserSecretsId>b8b1ebbc-93f5-400e-9b56-a88a2b9fc4f4</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

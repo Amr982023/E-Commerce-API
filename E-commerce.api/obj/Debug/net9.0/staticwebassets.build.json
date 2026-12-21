@@ -1,12 +1,1 @@
-{
-  "Version": 1,
-  "Hash": "Lf7m7JKX5uriaGaOWyVUkRNATWj0NceD6k+HmDqD4BQ=",
-  "Source": "E-commerce.api",
-  "BasePath": "_content/E-commerce.api",
-  "Mode": "Default",
-  "ManifestType": "Build",
-  "ReferencedProjectsConfiguration": [],
-  "DiscoveryPatterns": [],
-  "Assets": [],
-  "Endpoints": []
-}
+{"Version":1,"Hash":"Jq4jz7x+sGcYNTy0Pcq4jv3PZryrVkYQ7CB8A4qHoyk=","Source":"E-commerce.api","BasePath":"/","Mode":"Root","ManifestType":"Build","ReferencedProjectsConfiguration":[],"DiscoveryPatterns":[],"Assets":[],"Endpoints":[]}

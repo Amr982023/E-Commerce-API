@@ -18,3 +18,23 @@ D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Infrastructure\bin
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.genruntimeconfig.cache
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Application.dll
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Application.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Infrastructure.deps.json
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Infrastructure.runtimeconfig.json
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Infrastructure.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Infrastructure.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Application.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Domain.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Application.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\bin\Debug\net9.0\E-commerce-Domain.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.csproj.AssemblyReference.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.AssemblyInfoInputs.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.AssemblyInfo.cs
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.csproj.CoreCompileInputs.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.sourcelink.json
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commer.1E465FF5.Up2Date
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\refint\E-commerce-Infrastructure.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\E-commerce-Infrastructure.genruntimeconfig.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Infrastructure\obj\Debug\net9.0\ref\E-commerce-Infrastructure.dll

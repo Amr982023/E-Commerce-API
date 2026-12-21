@@ -14,3 +14,19 @@ D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Application\obj\De
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Application\bin\Debug\net9.0\E-commerce-Domain.dll
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Application\bin\Debug\net9.0\E-commerce-Domain.pdb
 D:\cyber security\fundamentals\Projects\E-commerce\E-commerce-Application\obj\Debug\net9.0\E-commer.0D7B98D2.Up2Date
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\bin\Debug\net9.0\E-commerce-Application.deps.json
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\bin\Debug\net9.0\E-commerce-Application.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\bin\Debug\net9.0\E-commerce-Application.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\bin\Debug\net9.0\E-commerce-Domain.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\bin\Debug\net9.0\E-commerce-Domain.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commerce-Application.csproj.AssemblyReference.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commerce-Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commerce-Application.AssemblyInfoInputs.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commerce-Application.AssemblyInfo.cs
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commerce-Application.csproj.CoreCompileInputs.cache
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commerce-Application.sourcelink.json
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commer.0D7B98D2.Up2Date
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commerce-Application.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\refint\E-commerce-Application.dll
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\E-commerce-Application.pdb
+D:\bussiness\Ecommerce\E-Commerce-API\E-commerce-Application\obj\Debug\net9.0\ref\E-commerce-Application.dll
