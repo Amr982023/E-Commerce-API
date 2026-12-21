@@ -1,4 +1,4 @@
-# NOUR storefront
+# AMR storefront
 
 React + TypeScript + Vite + Tailwind front end for the E-Commerce API: a customer storefront
 and a studio admin.

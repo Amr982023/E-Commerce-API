@@ -29,7 +29,7 @@ export function Footer() {
       <Container className="py-14 md:py-16">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
-            <p className="font-display text-[26px] tracking-[0.24em]">NOUR</p>
+            <p className="font-display text-[26px] tracking-[0.24em]">AMR</p>
             <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-muted">
               Considered objects for the home, made in small runs by workshops we visit. Cairo.
             </p>
@@ -59,14 +59,14 @@ export function Footer() {
               <br />
               Sunday to Thursday, 10–18
             </p>
-            <a href="mailto:hello@nour.store" className="link-underline mt-3 inline-block text-[13px] text-ink-soft">
-              hello@nour.store
+            <a href="mailto:hello@amr.store" className="link-underline mt-3 inline-block text-[13px] text-ink-soft">
+              hello@amr.store
             </a>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-line pt-6 text-[11px] uppercase tracking-[0.12em] text-muted-light sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} NOUR. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} AMR. All rights reserved.</p>
           <p>Prices in EGP, VAT included</p>
         </div>
       </Container>

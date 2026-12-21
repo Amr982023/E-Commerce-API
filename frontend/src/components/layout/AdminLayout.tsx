@@ -19,7 +19,7 @@ export function AdminLayout() {
         <aside className="border-b border-line bg-paper lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between px-5 py-4 lg:block lg:px-6 lg:py-7">
             <Link to="/admin" className="font-display text-[20px] tracking-[0.22em]">
-              NOUR
+              AMR
             </Link>
             <p className="eyebrow mt-1 hidden lg:block">Studio admin</p>
             <Link to="/" className="text-[11px] uppercase tracking-[0.12em] text-muted hover:text-ink lg:mt-4 lg:block">

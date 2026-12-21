@@ -1,4 +1,4 @@
--- NOUR storefront demo data.
+-- AMR storefront demo data.
 -- Load after the API has created the schema: psql "$CONN" -f demo/seed-demo.sql
 BEGIN;
 
@@ -74,49 +74,49 @@ INSERT INTO "Products" ("Id","Name","Description","ProductImage","CategoryId") V
 INSERT INTO "Products" ("Id","Name","Description","ProductImage","CategoryId") VALUES (24,'Wool Cushion','A small wool cushion for a reading chair. Dense weave, piped edge.','https://images.pexels.com/photos/18266456/pexels-photo-18266456.jpeg?auto=compress&cs=tinysrgb&w=1200',12);
 
 -- Product items (one per finish)
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (1,'NOUR-1001','https://images.pexels.com/photos/36364964/pexels-photo-36364964.jpeg?auto=compress&cs=tinysrgb&w=1200',4850,6,1);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (2,'NOUR-1002','https://images.pexels.com/photos/22432981/pexels-photo-22432981.jpeg?auto=compress&cs=tinysrgb&w=1200',5000,4,1);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (3,'NOUR-1003','https://images.pexels.com/photos/26736140/pexels-photo-26736140.jpeg?auto=compress&cs=tinysrgb&w=1200',7400,3,2);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (4,'NOUR-1004','https://images.pexels.com/photos/27046147/pexels-photo-27046147.jpeg?auto=compress&cs=tinysrgb&w=1200',7550,2,2);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (5,'NOUR-1005','https://images.pexels.com/photos/22432983/pexels-photo-22432983.jpeg?auto=compress&cs=tinysrgb&w=1200',5950,5,3);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (6,'NOUR-1006','https://images.pexels.com/photos/33109351/pexels-photo-33109351.jpeg?auto=compress&cs=tinysrgb&w=1200',850,24,4);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (7,'NOUR-1007','https://images.pexels.com/photos/33277784/pexels-photo-33277784.jpeg?auto=compress&cs=tinysrgb&w=1200',1000,12,4);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (8,'NOUR-1008','https://images.pexels.com/photos/33277784/pexels-photo-33277784.jpeg?auto=compress&cs=tinysrgb&w=1200',1450,14,5);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (9,'NOUR-1009','https://images.pexels.com/photos/33109351/pexels-photo-33109351.jpeg?auto=compress&cs=tinysrgb&w=1200',1600,9,5);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (10,'NOUR-1010','https://images.pexels.com/photos/14402038/pexels-photo-14402038.jpeg?auto=compress&cs=tinysrgb&w=1200',690,20,6);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (11,'NOUR-1011','https://images.pexels.com/photos/8217302/pexels-photo-8217302.jpeg?auto=compress&cs=tinysrgb&w=1200',1280,8,7);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (12,'NOUR-1012','https://images.pexels.com/photos/8217302/pexels-photo-8217302.jpeg?auto=compress&cs=tinysrgb&w=1200',1430,6,7);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (13,'NOUR-1013','https://images.pexels.com/photos/5793958/pexels-photo-5793958.jpeg?auto=compress&cs=tinysrgb&w=1200',640,16,8);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (14,'NOUR-1014','https://images.pexels.com/photos/5793958/pexels-photo-5793958.jpeg?auto=compress&cs=tinysrgb&w=1200',790,10,8);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (15,'NOUR-1015','https://images.pexels.com/photos/38927323/pexels-photo-38927323.jpeg?auto=compress&cs=tinysrgb&w=1200',1850,5,9);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (16,'NOUR-1016','https://images.pexels.com/photos/38927323/pexels-photo-38927323.jpeg?auto=compress&cs=tinysrgb&w=1200',2000,4,9);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (17,'NOUR-1017','https://images.pexels.com/photos/14380628/pexels-photo-14380628.jpeg?auto=compress&cs=tinysrgb&w=1200',480,30,10);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (18,'NOUR-1018','https://images.pexels.com/photos/14380628/pexels-photo-14380628.jpeg?auto=compress&cs=tinysrgb&w=1200',630,22,10);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (19,'NOUR-1019','https://images.pexels.com/photos/8251786/pexels-photo-8251786.jpeg?auto=compress&cs=tinysrgb&w=1200',520,28,11);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (20,'NOUR-1020','https://images.pexels.com/photos/8251786/pexels-photo-8251786.jpeg?auto=compress&cs=tinysrgb&w=1200',670,20,11);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (21,'NOUR-1021','https://images.pexels.com/photos/7674572/pexels-photo-7674572.jpeg?auto=compress&cs=tinysrgb&w=1200',1150,9,12);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (22,'NOUR-1022','https://images.pexels.com/photos/7674572/pexels-photo-7674572.jpeg?auto=compress&cs=tinysrgb&w=1200',1300,7,12);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (23,'NOUR-1023','https://images.pexels.com/photos/38986381/pexels-photo-38986381.jpeg?auto=compress&cs=tinysrgb&w=1200',3900,6,13);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (24,'NOUR-1024','https://images.pexels.com/photos/38986381/pexels-photo-38986381.jpeg?auto=compress&cs=tinysrgb&w=1200',4050,4,13);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (25,'NOUR-1025','https://images.pexels.com/photos/4612403/pexels-photo-4612403.jpeg?auto=compress&cs=tinysrgb&w=1200',4600,5,14);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (26,'NOUR-1026','https://images.pexels.com/photos/4612403/pexels-photo-4612403.jpeg?auto=compress&cs=tinysrgb&w=1200',4750,3,14);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (27,'NOUR-1027','https://images.pexels.com/photos/33096005/pexels-photo-33096005.jpeg?auto=compress&cs=tinysrgb&w=1200',5200,4,15);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (28,'NOUR-1028','https://images.pexels.com/photos/33096005/pexels-photo-33096005.jpeg?auto=compress&cs=tinysrgb&w=1200',5350,2,15);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (29,'NOUR-1029','https://images.pexels.com/photos/38132516/pexels-photo-38132516.jpeg?auto=compress&cs=tinysrgb&w=1200',4200,6,16);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (30,'NOUR-1030','https://images.pexels.com/photos/38132516/pexels-photo-38132516.jpeg?auto=compress&cs=tinysrgb&w=1200',4350,4,16);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (31,'NOUR-1031','https://images.pexels.com/photos/29012626/pexels-photo-29012626.jpeg?auto=compress&cs=tinysrgb&w=1200',3600,5,17);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (32,'NOUR-1032','https://images.pexels.com/photos/29012626/pexels-photo-29012626.jpeg?auto=compress&cs=tinysrgb&w=1200',3750,3,17);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (33,'NOUR-1033','https://images.pexels.com/photos/41748402/pexels-photo-41748402.jpeg?auto=compress&cs=tinysrgb&w=1200',5800,3,18);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (34,'NOUR-1034','https://images.pexels.com/photos/41748402/pexels-photo-41748402.jpeg?auto=compress&cs=tinysrgb&w=1200',5950,2,18);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (35,'NOUR-1035','https://images.pexels.com/photos/6123227/pexels-photo-6123227.jpeg?auto=compress&cs=tinysrgb&w=1200',1950,12,19);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (36,'NOUR-1036','https://images.pexels.com/photos/27949558/pexels-photo-27949558.jpeg?auto=compress&cs=tinysrgb&w=1200',2100,6,19);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (37,'NOUR-1037','https://images.pexels.com/photos/8966047/pexels-photo-8966047.jpeg?auto=compress&cs=tinysrgb&w=1200',2400,8,20);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (38,'NOUR-1038','https://images.pexels.com/photos/27949558/pexels-photo-27949558.jpeg?auto=compress&cs=tinysrgb&w=1200',1750,10,21);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (39,'NOUR-1039','https://images.pexels.com/photos/4846459/pexels-photo-4846459.jpeg?auto=compress&cs=tinysrgb&w=1200',780,22,22);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (40,'NOUR-1040','https://images.pexels.com/photos/6696905/pexels-photo-6696905.jpeg?auto=compress&cs=tinysrgb&w=1200',930,14,22);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (41,'NOUR-1041','https://images.pexels.com/photos/6696905/pexels-photo-6696905.jpeg?auto=compress&cs=tinysrgb&w=1200',950,16,23);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (42,'NOUR-1042','https://images.pexels.com/photos/18266456/pexels-photo-18266456.jpeg?auto=compress&cs=tinysrgb&w=1200',890,12,24);
-INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (43,'NOUR-1043','https://images.pexels.com/photos/18266456/pexels-photo-18266456.jpeg?auto=compress&cs=tinysrgb&w=1200',1040,9,24);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (1,'AMR-1001','https://images.pexels.com/photos/36364964/pexels-photo-36364964.jpeg?auto=compress&cs=tinysrgb&w=1200',4850,6,1);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (2,'AMR-1002','https://images.pexels.com/photos/22432981/pexels-photo-22432981.jpeg?auto=compress&cs=tinysrgb&w=1200',5000,4,1);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (3,'AMR-1003','https://images.pexels.com/photos/26736140/pexels-photo-26736140.jpeg?auto=compress&cs=tinysrgb&w=1200',7400,3,2);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (4,'AMR-1004','https://images.pexels.com/photos/27046147/pexels-photo-27046147.jpeg?auto=compress&cs=tinysrgb&w=1200',7550,2,2);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (5,'AMR-1005','https://images.pexels.com/photos/22432983/pexels-photo-22432983.jpeg?auto=compress&cs=tinysrgb&w=1200',5950,5,3);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (6,'AMR-1006','https://images.pexels.com/photos/33109351/pexels-photo-33109351.jpeg?auto=compress&cs=tinysrgb&w=1200',850,24,4);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (7,'AMR-1007','https://images.pexels.com/photos/33277784/pexels-photo-33277784.jpeg?auto=compress&cs=tinysrgb&w=1200',1000,12,4);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (8,'AMR-1008','https://images.pexels.com/photos/33277784/pexels-photo-33277784.jpeg?auto=compress&cs=tinysrgb&w=1200',1450,14,5);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (9,'AMR-1009','https://images.pexels.com/photos/33109351/pexels-photo-33109351.jpeg?auto=compress&cs=tinysrgb&w=1200',1600,9,5);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (10,'AMR-1010','https://images.pexels.com/photos/14402038/pexels-photo-14402038.jpeg?auto=compress&cs=tinysrgb&w=1200',690,20,6);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (11,'AMR-1011','https://images.pexels.com/photos/8217302/pexels-photo-8217302.jpeg?auto=compress&cs=tinysrgb&w=1200',1280,8,7);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (12,'AMR-1012','https://images.pexels.com/photos/8217302/pexels-photo-8217302.jpeg?auto=compress&cs=tinysrgb&w=1200',1430,6,7);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (13,'AMR-1013','https://images.pexels.com/photos/5793958/pexels-photo-5793958.jpeg?auto=compress&cs=tinysrgb&w=1200',640,16,8);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (14,'AMR-1014','https://images.pexels.com/photos/5793958/pexels-photo-5793958.jpeg?auto=compress&cs=tinysrgb&w=1200',790,10,8);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (15,'AMR-1015','https://images.pexels.com/photos/38927323/pexels-photo-38927323.jpeg?auto=compress&cs=tinysrgb&w=1200',1850,5,9);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (16,'AMR-1016','https://images.pexels.com/photos/38927323/pexels-photo-38927323.jpeg?auto=compress&cs=tinysrgb&w=1200',2000,4,9);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (17,'AMR-1017','https://images.pexels.com/photos/14380628/pexels-photo-14380628.jpeg?auto=compress&cs=tinysrgb&w=1200',480,30,10);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (18,'AMR-1018','https://images.pexels.com/photos/14380628/pexels-photo-14380628.jpeg?auto=compress&cs=tinysrgb&w=1200',630,22,10);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (19,'AMR-1019','https://images.pexels.com/photos/8251786/pexels-photo-8251786.jpeg?auto=compress&cs=tinysrgb&w=1200',520,28,11);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (20,'AMR-1020','https://images.pexels.com/photos/8251786/pexels-photo-8251786.jpeg?auto=compress&cs=tinysrgb&w=1200',670,20,11);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (21,'AMR-1021','https://images.pexels.com/photos/7674572/pexels-photo-7674572.jpeg?auto=compress&cs=tinysrgb&w=1200',1150,9,12);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (22,'AMR-1022','https://images.pexels.com/photos/7674572/pexels-photo-7674572.jpeg?auto=compress&cs=tinysrgb&w=1200',1300,7,12);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (23,'AMR-1023','https://images.pexels.com/photos/38986381/pexels-photo-38986381.jpeg?auto=compress&cs=tinysrgb&w=1200',3900,6,13);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (24,'AMR-1024','https://images.pexels.com/photos/38986381/pexels-photo-38986381.jpeg?auto=compress&cs=tinysrgb&w=1200',4050,4,13);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (25,'AMR-1025','https://images.pexels.com/photos/4612403/pexels-photo-4612403.jpeg?auto=compress&cs=tinysrgb&w=1200',4600,5,14);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (26,'AMR-1026','https://images.pexels.com/photos/4612403/pexels-photo-4612403.jpeg?auto=compress&cs=tinysrgb&w=1200',4750,3,14);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (27,'AMR-1027','https://images.pexels.com/photos/33096005/pexels-photo-33096005.jpeg?auto=compress&cs=tinysrgb&w=1200',5200,4,15);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (28,'AMR-1028','https://images.pexels.com/photos/33096005/pexels-photo-33096005.jpeg?auto=compress&cs=tinysrgb&w=1200',5350,2,15);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (29,'AMR-1029','https://images.pexels.com/photos/38132516/pexels-photo-38132516.jpeg?auto=compress&cs=tinysrgb&w=1200',4200,6,16);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (30,'AMR-1030','https://images.pexels.com/photos/38132516/pexels-photo-38132516.jpeg?auto=compress&cs=tinysrgb&w=1200',4350,4,16);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (31,'AMR-1031','https://images.pexels.com/photos/29012626/pexels-photo-29012626.jpeg?auto=compress&cs=tinysrgb&w=1200',3600,5,17);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (32,'AMR-1032','https://images.pexels.com/photos/29012626/pexels-photo-29012626.jpeg?auto=compress&cs=tinysrgb&w=1200',3750,3,17);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (33,'AMR-1033','https://images.pexels.com/photos/41748402/pexels-photo-41748402.jpeg?auto=compress&cs=tinysrgb&w=1200',5800,3,18);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (34,'AMR-1034','https://images.pexels.com/photos/41748402/pexels-photo-41748402.jpeg?auto=compress&cs=tinysrgb&w=1200',5950,2,18);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (35,'AMR-1035','https://images.pexels.com/photos/6123227/pexels-photo-6123227.jpeg?auto=compress&cs=tinysrgb&w=1200',1950,12,19);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (36,'AMR-1036','https://images.pexels.com/photos/27949558/pexels-photo-27949558.jpeg?auto=compress&cs=tinysrgb&w=1200',2100,6,19);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (37,'AMR-1037','https://images.pexels.com/photos/8966047/pexels-photo-8966047.jpeg?auto=compress&cs=tinysrgb&w=1200',2400,8,20);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (38,'AMR-1038','https://images.pexels.com/photos/27949558/pexels-photo-27949558.jpeg?auto=compress&cs=tinysrgb&w=1200',1750,10,21);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (39,'AMR-1039','https://images.pexels.com/photos/4846459/pexels-photo-4846459.jpeg?auto=compress&cs=tinysrgb&w=1200',780,22,22);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (40,'AMR-1040','https://images.pexels.com/photos/6696905/pexels-photo-6696905.jpeg?auto=compress&cs=tinysrgb&w=1200',930,14,22);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (41,'AMR-1041','https://images.pexels.com/photos/6696905/pexels-photo-6696905.jpeg?auto=compress&cs=tinysrgb&w=1200',950,16,23);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (42,'AMR-1042','https://images.pexels.com/photos/18266456/pexels-photo-18266456.jpeg?auto=compress&cs=tinysrgb&w=1200',890,12,24);
+INSERT INTO "ProductItems" ("Id","SKU","ProductImage","Price","QtyInStock","ProductId") VALUES (43,'AMR-1043','https://images.pexels.com/photos/18266456/pexels-photo-18266456.jpeg?auto=compress&cs=tinysrgb&w=1200',1040,9,24);
 
 -- Which option each item carries
 INSERT INTO "ProductConfigurations" ("ProductItemId","VariationOptionId") VALUES (1,1),
@@ -171,10 +171,10 @@ INSERT INTO "Promotions" ("Id","Name","Description","DiscountRate","StartDate","
 INSERT INTO "PromotionCategories" ("PromotionId","CategoryId") VALUES (2,2);
 
 -- People (passwords: Admin#2026, Seller#2026, Customer#2026)
-INSERT INTO "Users" ("Id","FirstName","LastName","Phone","Email") VALUES (1,'Salma','Adel','+201000000001','salma@nour.store');
-INSERT INTO "Users" ("Id","FirstName","LastName","Phone","Email") VALUES (2,'Youssef','Kamal','+201000000002','youssef@nour.store');
-INSERT INTO "Users" ("Id","FirstName","LastName","Phone","Email") VALUES (3,'Layla','Hassan','+201000000003','layla@nour.store');
-INSERT INTO "Users" ("Id","FirstName","LastName","Phone","Email") VALUES (4,'Omar','Fathy','+201000000004','omar@nour.store');
+INSERT INTO "Users" ("Id","FirstName","LastName","Phone","Email") VALUES (1,'Salma','Adel','+201000000001','salma@amr.store');
+INSERT INTO "Users" ("Id","FirstName","LastName","Phone","Email") VALUES (2,'Youssef','Kamal','+201000000002','youssef@amr.store');
+INSERT INTO "Users" ("Id","FirstName","LastName","Phone","Email") VALUES (3,'Layla','Hassan','+201000000003','layla@amr.store');
+INSERT INTO "Users" ("Id","FirstName","LastName","Phone","Email") VALUES (4,'Omar','Fathy','+201000000004','omar@amr.store');
 INSERT INTO "Accounts" ("Id","UserName","Password","CreatedAt","UserRole","UserId") VALUES (1,'admin','210000.O42A02uzmDK2Ljq4KSwJHQ==.6H2+vUBPiG3Gx/f5Etmdxfil8qdpJqUQfa8prOh8Goo=','2026-10-02T09:00:00+00',1,1);
 INSERT INTO "Accounts" ("Id","UserName","Password","CreatedAt","UserRole","UserId") VALUES (2,'seller','210000.fbrUhnIqoWabViuvd6IY0g==.k7djJOrGtUEjpq18s7OY7FzpgFm0yWEEivG648sHicE=','2026-10-02T09:00:00+00',3,2);
 INSERT INTO "Accounts" ("Id","UserName","Password","CreatedAt","UserRole","UserId") VALUES (3,'layla','210000.DCgPEoR3FYvubRdxcVhsOw==.OAdm8gBCLAcKuBZedRnHiJ4flxXbYJg1sok0m8qnRfc=','2026-10-02T09:00:00+00',2,3);
