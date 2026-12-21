@@ -22,6 +22,23 @@ namespace E_commerce_Application.DTOs.CheckoutDTOs
         public string? PromotionCode { get; set; }
     }
 
+    /// <summary>
+    /// What the cart would cost with a given shipping method and coupon, without reserving
+    /// stock or creating an order. The checkout page shows these numbers before payment.
+    /// </summary>
+    public class CheckoutQuoteDto
+    {
+        public decimal Subtotal { get; set; }
+        public decimal DiscountAmount { get; set; }
+        public decimal ShippingCost { get; set; }
+        public decimal TaxAmount { get; set; }
+        public decimal Total { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string? PromotionCode { get; set; }
+        public string? PromotionName { get; set; }
+        public int LineCount { get; set; }
+    }
+
     public class CheckoutResultDto
     {
         public int OrderId { get; set; }

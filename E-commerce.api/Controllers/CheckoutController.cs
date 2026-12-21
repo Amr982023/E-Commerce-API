@@ -41,6 +41,19 @@ namespace E_commerce.api.Controllers
             return Created($"/api/shoporder/{result.OrderId}/details", result);
         }
 
+        // ========================= PRICE THE CART =========================
+        // POST: api/checkout/quote
+        // Same pricing path as checkout, but nothing is reserved or created: the checkout page
+        // shows the server's numbers (and rejects a bad coupon) before the customer pays.
+        [HttpPost("quote")]
+        [ProducesResponseType(typeof(CheckoutQuoteDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<CheckoutQuoteDto>> Quote([FromBody] CheckoutRequestDto request, CancellationToken cancellationToken)
+        {
+            var quote = await _checkout.QuoteAsync(CurrentAccountId(), request, cancellationToken);
+            return Ok(quote);
+        }
+
         private int CurrentAccountId()
         {
             var value = User.FindFirstValue(ClaimTypes.NameIdentifier);

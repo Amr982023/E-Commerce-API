@@ -62,26 +62,7 @@ namespace E_commerce_Application.Services
             var shipping = await _uow.ShippingMethods.GetByIdAsync(request.ShippingMethodId)
                 ?? throw new NotFoundException($"Shipping method {request.ShippingMethodId} was not found.");
 
-            var cart = await _uow.ShoppingCarts.GetCartWithItemsAsync(accountId);
-            var items = cart?.Items?.Where(item => item.ProductItem is not null).ToList() ?? new List<ShoppingCartItem>();
-            if (items.Count == 0)
-                throw new ValidationFailedException("The cart is empty.");
-
-            var lines = items
-                .Select(item => new PricedLine(
-                    item.ProductItemId,
-                    item.ProductItem.SKU ?? $"Item {item.ProductItemId}",
-                    item.ProductItem.Product?.CategoryId ?? 0,
-                    item.ProductItem.Price,
-                    item.Qty))
-                .ToList();
-
-            Promotion? promotion = null;
-            if (!string.IsNullOrWhiteSpace(request.PromotionCode))
-            {
-                promotion = await _uow.Promotions.GetByCodeAsync(request.PromotionCode)
-                    ?? throw new ValidationFailedException($"Promotion code '{request.PromotionCode}' is not valid.");
-            }
+            var (lines, promotion) = await BuildPricedInputAsync(accountId, request);
 
             var now = DateTime.UtcNow;
             var pricing = _pricing.Calculate(lines, shipping.Price, promotion, now);
@@ -124,6 +105,77 @@ namespace E_commerce_Application.Services
                 order.Id, accountId, order.OrderTotalCost, order.Currency);
 
             return await BuildResultAsync(order, accountId, idempotencyKey, replayed: false, cancellationToken);
+        }
+
+        /// <summary>
+        /// Reads the cart and resolves the coupon into the inputs the pricing service needs.
+        /// Shared by checkout and the quote endpoint so both price the cart identically.
+        /// </summary>
+        private async Task<(List<PricedLine> Lines, Promotion? Promotion)> BuildPricedInputAsync(int accountId, CheckoutRequestDto request)
+        {
+            var cart = await _uow.ShoppingCarts.GetCartWithItemsAsync(accountId);
+            var items = cart?.Items?.Where(item => item.ProductItem is not null).ToList() ?? new List<ShoppingCartItem>();
+            if (items.Count == 0)
+                throw new ValidationFailedException("The cart is empty.");
+
+            var lines = items
+                .Select(item => new PricedLine(
+                    item.ProductItemId,
+                    item.ProductItem.SKU ?? $"Item {item.ProductItemId}",
+                    item.ProductItem.Product?.CategoryId ?? 0,
+                    item.ProductItem.Price,
+                    item.Qty))
+                .ToList();
+
+            Promotion? promotion = null;
+            if (!string.IsNullOrWhiteSpace(request.PromotionCode))
+            {
+                promotion = await _uow.Promotions.GetByCodeAsync(request.PromotionCode)
+                    ?? throw new ValidationFailedException($"Promotion code '{request.PromotionCode}' is not valid.");
+            }
+
+            return (lines, promotion);
+        }
+
+        public async Task<CheckoutQuoteDto> QuoteAsync(int accountId, CheckoutRequestDto request, CancellationToken cancellationToken = default)
+        {
+            _ = await _uow.Accounts.GetByIdAsync(accountId)
+                ?? throw new NotFoundException($"Account {accountId} was not found.");
+
+            // Shipping is optional while the customer is still choosing one.
+            var shippingCost = 0m;
+            if (request.ShippingMethodId > 0)
+            {
+                var shipping = await _uow.ShippingMethods.GetByIdAsync(request.ShippingMethodId)
+                    ?? throw new NotFoundException($"Shipping method {request.ShippingMethodId} was not found.");
+
+                shippingCost = shipping.Price;
+            }
+
+            if (request.ShippingAddressId > 0)
+            {
+                var address = await _uow.Addresses.GetByIdAsync(request.ShippingAddressId)
+                    ?? throw new NotFoundException($"Address {request.ShippingAddressId} was not found.");
+
+                if (address.AccountId != accountId)
+                    throw new ForbiddenException("That shipping address belongs to another account.");
+            }
+
+            var (lines, promotion) = await BuildPricedInputAsync(accountId, request);
+            var pricing = _pricing.Calculate(lines, shippingCost, promotion, DateTime.UtcNow);
+
+            return new CheckoutQuoteDto
+            {
+                Subtotal = pricing.Subtotal,
+                DiscountAmount = pricing.DiscountAmount,
+                ShippingCost = pricing.ShippingCost,
+                TaxAmount = pricing.TaxAmount,
+                Total = pricing.Total,
+                Currency = _paymentsOptions.Currency,
+                PromotionCode = promotion?.Code,
+                PromotionName = promotion?.Name,
+                LineCount = lines.Count
+            };
         }
 
         private async Task<CheckoutResultDto> BuildResultAsync(ShopOrder order, int accountId, string idempotencyKey, bool replayed, CancellationToken cancellationToken)
