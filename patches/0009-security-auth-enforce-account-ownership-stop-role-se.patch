@@ -1,0 +1,283 @@
+From 03cc54e07534ba604305982dd3a0ca684feb42c4 Mon Sep 17 00:00:00 2001
+From: Amr Elbehedy <amr@example.com>
+Date: Mon, 21 Dec 2026 16:00:37 +0200
+Subject: [PATCH 09/12] security(auth): enforce account ownership, stop role
+ self-promotion, strengthen password hashing
+
+- Account endpoints took the account id from the route with no ownership check, so any
+  authenticated user could read another customer's addresses and masked payment methods,
+  change their password or edit their profile. GetWithDetails, Update and ChangePassword
+  now require the caller to be that account or an admin.
+- PUT /api/account/{id} copied UserRole from the request body, letting a customer make
+  themselves an admin. Role changes now require an admin caller.
+- PBKDF2 iterations raised from 10,000 to 210,000 (OWASP guidance for SHA-256). Hashes
+  store their iteration count, so existing passwords still verify and are upgraded on the
+  next successful login; a malformed hash is a failed login instead of an exception.
+- AuthenticateAsync no longer blanks the password column on the tracked entity (it was
+  setting account.Password = string.Empty on a row EF was tracking).
+
+Verified: solution builds.
+---
+ .../Interfaces/Security/IPasswordHasher.cs    | 14 ++--
+ .../Interfaces/Services/IAccountService.cs    |  6 +-
+ .../Services/AccountService.cs                | 14 ++--
+ .../Security/PasswordHasher.cs                | 68 +++++++++++--------
+ .../Controllers/AccountController.cs          | 26 ++++++-
+ 5 files changed, 86 insertions(+), 42 deletions(-)
+
+diff --git a/E-commerce-Application/Interfaces/Security/IPasswordHasher.cs b/E-commerce-Application/Interfaces/Security/IPasswordHasher.cs
+index e2f311a..41160b8 100644
+--- a/E-commerce-Application/Interfaces/Security/IPasswordHasher.cs
++++ b/E-commerce-Application/Interfaces/Security/IPasswordHasher.cs
+@@ -1,15 +1,15 @@
+-﻿using System;
+-using System.Collections.Generic;
+-using System.Linq;
+-using System.Text;
+-using System.Threading.Tasks;
+-
+ namespace E_commerce_Application.Interfaces.Security
+ {
+     public interface IPasswordHasher
+     {
+         string Hash(string password);
++
+         bool Verify(string password, string passwordHash);
+-    }
+ 
++        /// <summary>
++        /// True when the stored hash was produced with weaker parameters than the current
++        /// policy, so it can be upgraded after a successful login.
++        /// </summary>
++        bool NeedsRehash(string passwordHash);
++    }
+ }
+diff --git a/E-commerce-Application/Interfaces/Services/IAccountService.cs b/E-commerce-Application/Interfaces/Services/IAccountService.cs
+index 79e4f66..f6bd688 100644
+--- a/E-commerce-Application/Interfaces/Services/IAccountService.cs
++++ b/E-commerce-Application/Interfaces/Services/IAccountService.cs
+@@ -25,7 +25,11 @@ namespace E_commerce_Application.Interfaces.Services
+ 
+         // Update
+         Task<bool> ChangePasswordAsync(int accountId, string oldPassword, string newPassword);
+-        Task<bool> UpdateAccountAsync(int accountId, UpdateAccountDto model);
++        /// <summary>
++        /// Updates contact details. The role is only changed when <paramref name="allowRoleChange"/>
++        /// is true, so a customer cannot promote themselves to admin through their own profile.
++        /// </summary>
++        Task<bool> UpdateAccountAsync(int accountId, UpdateAccountDto model, bool allowRoleChange = false);
+ 
+         // Delete
+         Task<bool> DeleteAccountAsync(int accountId);
+diff --git a/E-commerce-Application/Services/AccountService.cs b/E-commerce-Application/Services/AccountService.cs
+index 29336a7..b085fba 100644
+--- a/E-commerce-Application/Services/AccountService.cs
++++ b/E-commerce-Application/Services/AccountService.cs
+@@ -125,9 +125,13 @@ namespace E_commerce_Application.Services
+             if (account == null)
+                 return null;
+ 
+-            account.Password = string.Empty; // Hide password
+-
+-            
++            // Upgrade a hash created with older parameters, now that the password is verified.
++            if (_PasswordHasher.NeedsRehash(account.Password))
++            {
++                account.Password = _PasswordHasher.Hash(password);
++                _uow.Accounts.Update(account);
++                await _uow.CompleteAsync();
++            }
+ 
+             await _emailService.SendMessageAsync(
+                 account.User.Email,
+@@ -193,7 +197,7 @@ namespace E_commerce_Application.Services
+         }
+ 
+         // UPDATE ACCOUNT INFO
+-        public async Task<bool> UpdateAccountAsync(int accountId, UpdateAccountDto model)
++        public async Task<bool> UpdateAccountAsync(int accountId, UpdateAccountDto model, bool allowRoleChange = false)
+         {
+             var acc = await _uow.Accounts.GetByIdAsync(accountId);
+             if (acc == null)
+@@ -205,7 +209,7 @@ namespace E_commerce_Application.Services
+             if (!string.IsNullOrEmpty(model.Phone))
+                 acc.User.Phone = model.Phone;
+ 
+-            if (model.UserRole.HasValue)
++            if (model.UserRole.HasValue && allowRoleChange)
+                 acc.UserRole = model.UserRole.Value;
+ 
+             _uow.Accounts.Update(acc);
+diff --git a/E-commerce-Infrastructure/Security/PasswordHasher.cs b/E-commerce-Infrastructure/Security/PasswordHasher.cs
+index 3dbc2a6..84a36e3 100644
+--- a/E-commerce-Infrastructure/Security/PasswordHasher.cs
++++ b/E-commerce-Infrastructure/Security/PasswordHasher.cs
+@@ -1,60 +1,74 @@
+-﻿using System;
+-using System.Collections.Generic;
+-using System.Linq;
+ using System.Security.Cryptography;
+-using System.Text;
+-using System.Threading.Tasks;
+ using E_commerce_Application.Interfaces.Security;
+ 
+ namespace E_commerce_Infrastructure.Security
+ {
+-    public class PasswordHasher: IPasswordHasher
++    /// <summary>
++    /// PBKDF2-HMAC-SHA256 password hashing. The iteration count is stored in the hash string
++    /// ({iterations}.{salt}.{hash}), so raising it does not invalidate existing passwords: they
++    /// keep verifying and are upgraded on the next successful login.
++    /// </summary>
++    public class PasswordHasher : IPasswordHasher
+     {
+         private const int SaltSize = 16;   // 128-bit
+         private const int KeySize = 32;    // 256-bit
+-        private const int Iterations = 10000;
++
++        /// <summary>OWASP recommendation for PBKDF2-HMAC-SHA256 (was 10,000).</summary>
++        public const int DefaultIterations = 210_000;
++
++        private const int MaxAcceptedIterations = 2_000_000;
+ 
+         private static readonly HashAlgorithmName HashAlgorithm = HashAlgorithmName.SHA256;
+ 
+         public string Hash(string password)
+         {
+-            // generate salt
+             byte[] salt = RandomNumberGenerator.GetBytes(SaltSize);
+ 
+-            // derive key using PBKDF2
+             byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
+                 password,
+                 salt,
+-                Iterations,
++                DefaultIterations,
+                 HashAlgorithm,
+                 KeySize);
+ 
+-            // format: {iterations}.{salt base64}.{hash base64}
+-            return $"{Iterations}.{Convert.ToBase64String(salt)}.{Convert.ToBase64String(hash)}";
++            return $"{DefaultIterations}.{Convert.ToBase64String(salt)}.{Convert.ToBase64String(hash)}";
+         }
+ 
+-        public bool Verify(string password, string hashString)
++        public bool Verify(string password, string passwordHash)
+         {
+-            // split into parts
+-            var parts = hashString.Split('.');
++            if (string.IsNullOrEmpty(passwordHash))
++                return false;
++
++            var parts = passwordHash.Split('.');
+             if (parts.Length != 3)
+                 return false;
+ 
+-            int iterations = int.Parse(parts[0]);
+-            byte[] salt = Convert.FromBase64String(parts[1]);
+-            byte[] hash = Convert.FromBase64String(parts[2]);
++            if (!int.TryParse(parts[0], out var iterations) || iterations <= 0 || iterations > MaxAcceptedIterations)
++                return false;
+ 
+-            // derive new hash using same parameters
+-            byte[] hashToCompare = Rfc2898DeriveBytes.Pbkdf2(
+-                password,
+-                salt,
+-                iterations,
+-                HashAlgorithm,
+-                hash.Length);
++            try
++            {
++                byte[] salt = Convert.FromBase64String(parts[1]);
++                byte[] expected = Convert.FromBase64String(parts[2]);
++
++                byte[] actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithm, expected.Length);
+ 
+-            // compare
+-            return CryptographicOperations.FixedTimeEquals(hashToCompare, hash);
++                return CryptographicOperations.FixedTimeEquals(actual, expected);
++            }
++            catch (FormatException)
++            {
++                // Corrupt hash in the database: treat it as a failed login, not a crash.
++                return false;
++            }
+         }
+ 
++        public bool NeedsRehash(string passwordHash)
++        {
++            var parts = passwordHash?.Split('.');
++            if (parts is null || parts.Length != 3 || !int.TryParse(parts[0], out var iterations))
++                return true;
++
++            return iterations < DefaultIterations;
++        }
+     }
+ }
+diff --git a/E-commerce.api/Controllers/AccountController.cs b/E-commerce.api/Controllers/AccountController.cs
+index d22623e..5203a35 100644
+--- a/E-commerce.api/Controllers/AccountController.cs
++++ b/E-commerce.api/Controllers/AccountController.cs
+@@ -1,6 +1,7 @@
+ ﻿using System.IdentityModel.Tokens.Jwt;
+ using System.Security.Claims;
+ using E_commerce_Application.Dtos.AccountDTOs;
++using E_commerce_Application.Exceptions;
+ using E_commerce_Application.DTOs.AccountDTOs;
+ using E_commerce_Application.DTOs.AuthDTOs;
+ using E_commerce_Application.DTOs.UserDTOs;
+@@ -105,6 +106,8 @@ namespace E_commerce.api.Controllers
+         [ProducesResponseType(StatusCodes.Status404NotFound)]
+         public async Task<ActionResult<AccountWithDetailsDto>> GetWithDetails(int id)
+         {
++            EnsureSelfOrAdmin(id);
++
+             var account = await _accountService.GetWithDetailsAsync(id);
+             if (account == null)
+                 return NotFound();
+@@ -151,6 +154,9 @@ namespace E_commerce.api.Controllers
+             if (!ModelState.IsValid)
+                 return BadRequest(ModelState);
+ 
++            // A caller may only change their own password; an admin may reset anyone's.
++            EnsureSelfOrAdmin(id);
++
+             var success = await _accountService.ChangePasswordAsync(id, model.OldPassword, model.NewPassword);
+             if (!success)
+                 return BadRequest("Failed to change password. Check old password or account id.");
+@@ -170,7 +176,10 @@ namespace E_commerce.api.Controllers
+             if (!ModelState.IsValid)
+                 return BadRequest(ModelState);
+ 
+-            var success = await _accountService.UpdateAccountAsync(id, model);
++            EnsureSelfOrAdmin(id);
++
++            // Role changes are admin-only; the flag stops a customer promoting themselves.
++            var success = await _accountService.UpdateAccountAsync(id, model, User.IsInRole("Admin"));
+             if (!success)
+                 return NotFound();
+ 
+@@ -210,6 +219,19 @@ namespace E_commerce.api.Controllers
+             return Ok(exists);
+         }
+ 
+-    }
++        /// <summary>
++        /// Resource check for account endpoints: the caller is the account owner or an admin.
++        /// Without this, any authenticated user could read another account's addresses and
++        /// payment methods or change their password by guessing an id.
++        /// </summary>
++        private void EnsureSelfOrAdmin(int accountId)
++        {
++            if (User.IsInRole("Admin"))
++                return;
+ 
++            var current = User.FindFirstValue(ClaimTypes.NameIdentifier);
++            if (!int.TryParse(current, out var callerId) || callerId != accountId)
++                throw new ForbiddenException("You can only access your own account.");
++        }
++    }
+ }
+-- 
+2.34.1
+

@@ -1,0 +1,48 @@
+From 1790d0c806c28d705085cf059c2a7a71e9c187d3 Mon Sep 17 00:00:00 2001
+From: Frontend work <dev@example.com>
+Date: Mon, 21 Dec 2026 16:18:49 +0200
+Subject: [PATCH 08/11] fix(catalogue): return the variations a product
+ actually has
+
+GET /api/variation/product/{id}/tree is the endpoint a product page uses to build its option
+picker, and it answered [] for every product: it filtered on variations whose category has a
+product whose *item id* equals the product id, so a product filed under a leaf category (all
+of them in practice) matched nothing.
+
+It now selects the variations whose options are configured on the product's items, which is
+the question the caller is asking, in one query. Verified against the demo catalogue: a
+product with three colour options returns one variation with three options.
+
+Verified: solution builds.
+---
+ E-commerce-Infrastructure/Repositories/VariationRepo.cs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/E-commerce-Infrastructure/Repositories/VariationRepo.cs b/E-commerce-Infrastructure/Repositories/VariationRepo.cs
+index 7e4ab3d..39fde15 100644
+--- a/E-commerce-Infrastructure/Repositories/VariationRepo.cs
++++ b/E-commerce-Infrastructure/Repositories/VariationRepo.cs
+@@ -37,7 +37,10 @@ namespace E_commerce_Infrastructure.Repositories
+         public async Task<IEnumerable<Variation>> GetVariationsForProductAsync(int productId)
+         {
+             return await _context.Variations
+-                .Where(v => v.Category.Products.Any(pcp => pcp.ProductItems.Any(pi => pi.Id == productId)))
++                // The variations this product's items actually carry. Walking the category
++                // tree instead misses every product filed under a leaf category, and comparing
++                // the item id against the product id is wrong on top of that.
++                .Where(v => v.Options.Any(option => option.Configurations.Any(c => c.ProductItem.ProductId == productId)))
+                 .Distinct()
+                 .AsNoTracking()
+                 .ToListAsync();
+@@ -46,7 +49,7 @@ namespace E_commerce_Infrastructure.Repositories
+         public async Task<IEnumerable<VariationWithOptionsDto>> GetVariationTreeForProductAsync(int productId)
+         {
+             return await _context.Variations
+-                .Where(v => v.Category.Products.Any(pcp => pcp.ProductItems.Any(pi => pi.Id == productId)))
++                .Where(v => v.Options.Any(option => option.Configurations.Any(c => c.ProductItem.ProductId == productId)))
+                 .Select(v => new VariationWithOptionsDto
+                 {
+                     VariationId = v.Id,
+-- 
+2.34.1
+

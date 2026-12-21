@@ -1,0 +1,107 @@
+From c0b2c0d60d011a6ceca07b210201aab6b850259a Mon Sep 17 00:00:00 2001
+From: Frontend work <dev@example.com>
+Date: Mon, 21 Dec 2026 16:28:05 +0200
+Subject: [PATCH 09/11] fix(orders): compute the order line total on the DTO
+
+OrderLineDto.LineTotal was a settable property that nothing ever set on the order-detail and
+order-history paths, so every order screen showed a line total of 0 while the order's own total
+was correct: the subtotal came from the order, the lines from a DTO with an empty money field.
+Only OrderLineService filled it, and the screens read lines from ShopOrderService.
+
+LineTotal is now computed from Price and Qty on both OrderLineDto and OrderLineWithDetailsDto,
+the way CartItemDto.LineTotal already was, so it cannot be left unset again. The assignments in
+OrderLineService are gone because the property is now read-only.
+
+Verified: solution builds, 56 unit tests pass, and GET /api/shoporder/{id}/details returns
+non-zero line totals against the demo data.
+---
+ .../DTOs/OrderLineDTOs/OrderLineDto.cs          |  7 ++++++-
+ .../OrderLineDTOs/OrderLineWithDetailsDto.cs    |  4 +++-
+ .../Services/OrderLineService.cs                | 17 +++++------------
+ 3 files changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/E-commerce-Application/DTOs/OrderLineDTOs/OrderLineDto.cs b/E-commerce-Application/DTOs/OrderLineDTOs/OrderLineDto.cs
+index 253daf4..bfbdeb7 100644
+--- a/E-commerce-Application/DTOs/OrderLineDTOs/OrderLineDto.cs
++++ b/E-commerce-Application/DTOs/OrderLineDTOs/OrderLineDto.cs
+@@ -12,7 +12,12 @@ namespace E_commerce_Application.Dtos.OrderLineDTOs
+         public int ProductItemId { get; set; }
+         public int Qty { get; set; }
+         public decimal Price { get; set; }
+-        public decimal LineTotal { get; set; }
++
++        /// <summary>
++        /// Price times quantity. Computed, because nothing ever assigned the property and every
++        /// order screen received 0 for the line it was showing.
++        /// </summary>
++        public decimal LineTotal => Math.Round(Price * Qty, 2, MidpointRounding.AwayFromZero);
+ 
+     }
+ 
+diff --git a/E-commerce-Application/DTOs/OrderLineDTOs/OrderLineWithDetailsDto.cs b/E-commerce-Application/DTOs/OrderLineDTOs/OrderLineWithDetailsDto.cs
+index a9dc30c..10d53b7 100644
+--- a/E-commerce-Application/DTOs/OrderLineDTOs/OrderLineWithDetailsDto.cs
++++ b/E-commerce-Application/DTOs/OrderLineDTOs/OrderLineWithDetailsDto.cs
+@@ -21,7 +21,9 @@ namespace E_commerce_Application.DTOs.OrderLineDTOs
+ 
+         public decimal Price { get; set; }
+         public int Qty { get; set; }
+-        public decimal LineTotal { get; set; }
++
++        /// <summary>Price times quantity, computed for the same reason as OrderLineDto.</summary>
++        public decimal LineTotal => Math.Round(Price * Qty, 2, MidpointRounding.AwayFromZero);
+ 
+         public List<ReviewDto>? UserReviews { get; set; }
+     }
+diff --git a/E-commerce-Application/Services/OrderLineService.cs b/E-commerce-Application/Services/OrderLineService.cs
+index 02f9a05..2611264 100644
+--- a/E-commerce-Application/Services/OrderLineService.cs
++++ b/E-commerce-Application/Services/OrderLineService.cs
+@@ -28,9 +28,8 @@ namespace E_commerce_Application.Services
+ 
+             return lines.Select(line =>
+             {
+-                var dto = line.Adapt<OrderLineDto>();
+-                dto.LineTotal = _uow.OrderLines.CalculateLineTotal(line);
+-                return dto;
++                // LineTotal is computed on the DTO from Price and Qty.
++                return line.Adapt<OrderLineDto>();
+             });
+         }
+ 
+@@ -41,9 +40,7 @@ namespace E_commerce_Application.Services
+             if (line == null)
+                 return null;
+ 
+-            var dto = line.Adapt<OrderLineDto>();
+-            dto.LineTotal = _uow.OrderLines.CalculateLineTotal(line);
+-            return dto;
++            return line.Adapt<OrderLineDto>();
+         }
+ 
+         // Get line with details (includes)
+@@ -53,9 +50,7 @@ namespace E_commerce_Application.Services
+             if (line == null)
+                 return null;
+ 
+-            var dto = line.Adapt<OrderLineWithDetailsDto>();
+-            dto.LineTotal = _uow.OrderLines.CalculateLineTotal(line);
+-            return dto;
++            return line.Adapt<OrderLineWithDetailsDto>();
+         }
+ 
+         // Add new order line
+@@ -72,9 +67,7 @@ namespace E_commerce_Application.Services
+             await _uow.OrderLines.AddAsync(line);
+             await _uow.CompleteAsync();
+ 
+-            var result = line.Adapt<OrderLineDto>();
+-            result.LineTotal = _uow.OrderLines.CalculateLineTotal(line);
+-            return result;
++            return line.Adapt<OrderLineDto>();
+         }
+ 
+         // Update quantity for a given line
+-- 
+2.34.1
+

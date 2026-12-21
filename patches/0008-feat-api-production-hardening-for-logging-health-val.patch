@@ -1,0 +1,332 @@
+From 9aec6e15a7cdfe25633769d702cfe2ff008f78b3 Mon Sep 17 00:00:00 2001
+From: Amr Elbehedy <amr@example.com>
+Date: Mon, 21 Dec 2026 16:00:13 +0200
+Subject: [PATCH 08/12] feat(api): production hardening for logging, health,
+ validation and proxy deployment
+
+- Serilog now reads its configuration from appsettings (console + rolling file with a
+  retention limit) instead of a hardcoded logger, and request logging is enabled.
+- Add health endpoints: /health/live (process only) and /health/ready (database plus
+  cache). The Redis check reports degraded, not unhealthy, because catalogue reads fall
+  back to the database.
+- Model validation failures return ProblemDetails with the field errors, matching the
+  error shape the exception middleware produces.
+- Honour X-Forwarded-For/Proto so HTTPS redirection and rate limiting behave behind a
+  container or reverse proxy; enable HSTS outside development.
+- Rate limiter now answers 429 instead of the default rejection status.
+- Swagger is gated behind development or Swagger:Enabled, not always on.
+- Expose 'public partial class Program' for WebApplicationFactory.
+- Fix the reference-data sequence fix-up in DatabaseInitializer, which failed on startup
+  with an invalid quoted column name.
+
+Verified by running the API against PostgreSQL 14: startup migrates and seeds
+(OrderStatuses=12, PaymentTypes=8), /health/live and /health/ready both return 200
+Healthy, a protected endpoint returns 401, an unsigned webhook returns 400 with a
+problem+json body, and a bad login returns 401.
+---
+ .../DatabaseInitializer.cs                    |   9 +-
+ E-commerce.api/E-commerce.api.csproj          |   2 +
+ .../HealthChecks/RedisHealthCheck.cs          |  36 ++++++
+ E-commerce.api/Program.cs                     | 112 +++++++++++-------
+ E-commerce.api/appsettings.json               |  30 +++++
+ 5 files changed, 143 insertions(+), 46 deletions(-)
+ create mode 100644 E-commerce.api/HealthChecks/RedisHealthCheck.cs
+
+diff --git a/E-commerce-Infrastructure/DatabaseInitializer.cs b/E-commerce-Infrastructure/DatabaseInitializer.cs
+index f7702c1..ef12a78 100644
+--- a/E-commerce-Infrastructure/DatabaseInitializer.cs
++++ b/E-commerce-Infrastructure/DatabaseInitializer.cs
+@@ -23,13 +23,14 @@ namespace E_commerce_Infrastructure
+                 await db.Database.MigrateAsync(cancellationToken);
+             }
+ 
+-            // Reference data is inserted with explicit ids, so advance the identity sequences
+-            // past the seeded rows; otherwise the first application insert collides.
++            // Reference data is inserted with explicit ids. EF restarts the identity sequence for
++            // seeded rows, and this keeps it correct if a row was ever added by hand.
+             await db.Database.ExecuteSqlRawAsync(
+-                "SELECT setval(pg_get_serial_sequence('\"OrderStatuses\"', '\"Id\"'), COALESCE((SELECT MAX(\"Id\") FROM \"OrderStatuses\"), 1));",
++                """SELECT setval(pg_get_serial_sequence('"OrderStatuses"', 'Id'), COALESCE((SELECT MAX("Id") FROM "OrderStatuses"), 1));""",
+                 cancellationToken);
++
+             await db.Database.ExecuteSqlRawAsync(
+-                "SELECT setval(pg_get_serial_sequence('\"PaymentTypes\"', '\"Id\"'), COALESCE((SELECT MAX(\"Id\") FROM \"PaymentTypes\"), 1));",
++                """SELECT setval(pg_get_serial_sequence('"PaymentTypes"', 'Id'), COALESCE((SELECT MAX("Id") FROM "PaymentTypes"), 1));""",
+                 cancellationToken);
+ 
+             var statuses = await db.OrderStatuses.AsNoTracking().CountAsync(cancellationToken);
+diff --git a/E-commerce.api/E-commerce.api.csproj b/E-commerce.api/E-commerce.api.csproj
+index 2a9ee75..c31642e 100644
+--- a/E-commerce.api/E-commerce.api.csproj
++++ b/E-commerce.api/E-commerce.api.csproj
+@@ -16,7 +16,9 @@
+       <PrivateAssets>all</PrivateAssets>
+       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+     </PackageReference>
++    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="9.0.11" />
+     <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
++    <PackageReference Include="Serilog.Settings.Configuration" Version="9.0.0" />
+     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+     <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.1" />
+diff --git a/E-commerce.api/HealthChecks/RedisHealthCheck.cs b/E-commerce.api/HealthChecks/RedisHealthCheck.cs
+new file mode 100644
+index 0000000..6f034f1
+--- /dev/null
++++ b/E-commerce.api/HealthChecks/RedisHealthCheck.cs
+@@ -0,0 +1,36 @@
++using Microsoft.Extensions.Diagnostics.HealthChecks;
++using StackExchange.Redis;
++
++namespace E_commerce.api.HealthChecks
++{
++    /// <summary>
++    /// Reports the cache state without failing readiness when Redis is absent (local runs use
++    /// the in-memory cache). An unreachable Redis is reported as degraded: catalogue reads fall
++    /// back to the database, so the API can still serve traffic.
++    /// </summary>
++    public class RedisHealthCheck : IHealthCheck
++    {
++        private readonly IConnectionMultiplexer? _redis;
++
++        public RedisHealthCheck(IServiceProvider services)
++        {
++            _redis = services.GetService<IConnectionMultiplexer>();
++        }
++
++        public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
++        {
++            if (_redis is null)
++                return HealthCheckResult.Healthy("Redis is not configured; using the in-process cache.");
++
++            try
++            {
++                var latency = await _redis.GetDatabase().PingAsync();
++                return HealthCheckResult.Healthy($"Redis responded in {latency.TotalMilliseconds:F0} ms.");
++            }
++            catch (Exception ex)
++            {
++                return HealthCheckResult.Degraded("Redis is unreachable; catalogue reads fall back to the database.", ex);
++            }
++        }
++    }
++}
+diff --git a/E-commerce.api/Program.cs b/E-commerce.api/Program.cs
+index 01ee519..965555e 100644
+--- a/E-commerce.api/Program.cs
++++ b/E-commerce.api/Program.cs
+@@ -1,46 +1,52 @@
+-﻿using System.Configuration;
+-using E_commerce_Core.Interfaces;
++using E_commerce.api.HealthChecks;
++using E_commerce.api.Middlewares;
++using E_commerce_Application.DependencyInjection;
+ using E_commerce_Infrastructure;
+ using E_commerce_Infrastructure.DependencyInjection;
+-using E_commerce_Infrastructure.Repositories.Generic;
+-using Microsoft.EntityFrameworkCore;
+-using E_commerce_Application.DependencyInjection;
++using E_commerce_Infrastructure.Repositories.JWT;
++using Microsoft.AspNetCore.Diagnostics.HealthChecks;
++using Microsoft.AspNetCore.HttpOverrides;
++using Microsoft.AspNetCore.Mvc;
+ using Microsoft.AspNetCore.RateLimiting;
+-using E_commerce.api;
+-using Microsoft.AspNetCore.Authentication.JwtBearer;
+-using Microsoft.IdentityModel.Tokens;
+-using E_commerce_Application.Services;
+-using E_commerce_Application.Options;
+-using E_commerce.api.Middlewares;
++using Microsoft.EntityFrameworkCore;
+ using Serilog;
+-using Microsoft.OpenApi.Models;
+-using E_commerce_Infrastructure.Repositories.JWT;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ 
+-// Add services to the container.
++// ------------------------- Logging -------------------------
++// Serilog is configured from appsettings; the console sink is a safe default if the
++// section is missing.
++builder.Host.UseSerilog((context, services, configuration) => configuration
++    .ReadFrom.Configuration(context.Configuration)
++    .ReadFrom.Services(services)
++    .Enrich.FromLogContext());
+ 
++// ------------------------- Services -------------------------
+ builder.Services.AddControllers();
+-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+ 
+-// Services Registration
++// Validation failures come back as ProblemDetails with a field-by-field dictionary instead
++// of a bare ModelState payload.
++builder.Services.Configure<ApiBehaviorOptions>(options =>
++{
++    options.InvalidModelStateResponseFactory = context =>
++    {
++        var problem = new ValidationProblemDetails(context.ModelState)
++        {
++            Status = StatusCodes.Status400BadRequest,
++            Title = "Validation failed",
++            Instance = context.HttpContext.Request.Path
++        };
++        problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
++
++        return new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
++    };
++});
++
+ builder.Services.AddInfrastructure(builder.Configuration);
+ builder.Services.AddApplicationServices(builder.Configuration);
+ builder.Services.AddEndpointsApiExplorer();
+ builder.Services.AddSwaggerGen();
+ 
+-Log.Logger = new LoggerConfiguration()
+-    .MinimumLevel.Information()              
+-    .Enrich.FromLogContext()
+-    .WriteTo.Console()
+-    .WriteTo.File(
+-        path: "Logs/log-.txt",
+-        rollingInterval: RollingInterval.Day
+-    )
+-    .CreateLogger();
+-
+-builder.Host.UseSerilog();
+-
+ builder.Services.AddJwtServices(builder.Configuration, "Jwt");
+ 
+ builder.Services
+@@ -70,14 +76,15 @@ builder.Services
+     // Users
+     .AddPolicy("ManageUsers", policy =>
+         policy.RequireRole("Admin"))
+-// Users
+-    .AddPolicy("ManageAccounts", policy =>
+-        policy.RequireRole("Admin","Seller", "Customer"));
+ 
++    .AddPolicy("ManageAccounts", policy =>
++        policy.RequireRole("Admin", "Seller", "Customer"));
+ 
+-// Rate limiter configuration
++// ------------------------- Rate limiting -------------------------
+ builder.Services.AddRateLimiter(options =>
+ {
++    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
++
+     options.AddFixedWindowLimiter("fixed", opt =>
+     {
+         opt.Window = TimeSpan.FromSeconds(10);
+@@ -85,10 +92,16 @@ builder.Services.AddRateLimiter(options =>
+     });
+ });
+ 
++// ------------------------- Health checks -------------------------
++builder.Services.AddHealthChecks()
++    .AddDbContextCheck<ApplicationDbContext>("database", tags: new[] { "ready" })
++    .AddCheck<RedisHealthCheck>("redis", tags: new[] { "ready" });
++
+ builder.Services.AddOpenApi();
+ 
+ var app = builder.Build();
+ 
++// ------------------------- Startup work -------------------------
+ // Apply migrations at startup when enabled. Neon and other managed providers usually run
+ // migrations from the deployment pipeline instead, so this can be switched off.
+ if (builder.Configuration.GetValue("Database:AutoMigrate", true))
+@@ -96,28 +109,43 @@ if (builder.Configuration.GetValue("Database:AutoMigrate", true))
+     await DatabaseInitializer.MigrateAsync(app.Services, app.Services.GetRequiredService<ILogger<Program>>());
+ }
+ 
+-// Configure the HTTP request pipeline.
+-//if (app.Environment.IsDevelopment())
+-//{
+-//    app.MapOpenApi();
+-//}
+-
+-if (app.Environment.IsDevelopment())
++// ------------------------- Pipeline -------------------------
++// Behind a container or reverse proxy the scheme and client IP arrive in headers; without
++// this, HTTPS redirection loops and rate limiting sees the proxy address.
++app.UseForwardedHeaders(new ForwardedHeadersOptions
+ {
+-    app.UseSwagger();
+-    app.UseSwaggerUI();
+-}
++    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
++});
+ 
+ app.UseMiddleware<ExceptionMiddleware>();
+ 
++if (!app.Environment.IsDevelopment())
++    app.UseHsts();
++
+ app.UseHttpsRedirection();
+ 
++app.UseSerilogRequestLogging();
++
+ app.UseRateLimiter();
+ 
+ app.UseAuthentication();
+ 
+ app.UseAuthorization();
+ 
++// Swagger is exposed in development, or anywhere Swagger:Enabled is set explicitly.
++if (app.Environment.IsDevelopment() || builder.Configuration.GetValue("Swagger:Enabled", false))
++{
++    app.UseSwagger();
++    app.UseSwaggerUI();
++}
++
+ app.MapControllers();
+ 
++// Liveness answers without touching dependencies; readiness checks the database and the cache.
++app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
++app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
++
+ app.Run();
++
++/// <summary>Exposed so integration tests can host the real pipeline with WebApplicationFactory.</summary>
++public partial class Program;
+diff --git a/E-commerce.api/appsettings.json b/E-commerce.api/appsettings.json
+index db1f06d..ff07e44 100644
+--- a/E-commerce.api/appsettings.json
++++ b/E-commerce.api/appsettings.json
+@@ -43,5 +43,35 @@
+     "Enabled": true,
+     "RedisConnectionString": "",
+     "DefaultTtlSeconds": 300
++  },
++  "Serilog": {
++    "MinimumLevel": {
++      "Default": "Information",
++      "Override": {
++        "Microsoft.AspNetCore": "Warning",
++        "Microsoft.EntityFrameworkCore": "Warning",
++        "System.Net.Http": "Warning"
++      }
++    },
++    "WriteTo": [
++      {
++        "Name": "Console"
++      },
++      {
++        "Name": "File",
++        "Args": {
++          "path": "Logs/log-.txt",
++          "rollingInterval": "Day",
++          "retainedFileCountLimit": 14,
++          "shared": true
++        }
++      }
++    ]
++  },
++  "Swagger": {
++    "Enabled": false
++  },
++  "Database": {
++    "AutoMigrate": true
+   }
+ }
+-- 
+2.34.1
+

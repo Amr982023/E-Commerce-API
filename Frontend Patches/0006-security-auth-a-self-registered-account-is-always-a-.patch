@@ -1,0 +1,77 @@
+From 0c444c7a09cbc011d88eecdc35f90b828ad9bb4b Mon Sep 17 00:00:00 2001
+From: Frontend work <dev@example.com>
+Date: Mon, 21 Dec 2026 16:16:22 +0200
+Subject: [PATCH 06/11] security(auth): a self-registered account is always a
+ customer
+
+Patch 0009 stopped PUT /api/account/{id} from copying UserRole out of the request body, but
+POST /api/account/register still did: RegisterAsync wrote model.UserRole straight onto the new
+account, so anyone could register with userRole 1 and hold an Admin token from their first
+request. That is the same escalation through the other door.
+
+UserRole is gone from RegisterAccountDto, so the field is not accepted at all (unknown JSON
+properties are ignored, so existing clients keep working), and RegisterAsync always assigns
+the customer role. A role is only ever changed by an admin, through the admin-only update
+path. The Postman register request no longer sends the field.
+
+Verified: solution builds, 56 unit tests pass.
+---
+ .../DTOs/AccountDTOs/RegisterAccountDto.cs                 | 2 --
+ E-commerce-Application/Services/AccountService.cs          | 7 ++++++-
+ postman/E-commerce.postman_collection.json                 | 2 +-
+ 3 files changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/E-commerce-Application/DTOs/AccountDTOs/RegisterAccountDto.cs b/E-commerce-Application/DTOs/AccountDTOs/RegisterAccountDto.cs
+index c8a8fa1..52fad94 100644
+--- a/E-commerce-Application/DTOs/AccountDTOs/RegisterAccountDto.cs
++++ b/E-commerce-Application/DTOs/AccountDTOs/RegisterAccountDto.cs
+@@ -14,8 +14,6 @@ namespace E_commerce_Application.Dtos.AccountDTOs
+         public required string UserName { get; set; }
+         [Required]
+         public required string Password { get; set; }
+-        [Required]
+-        public short UserRole { get; set; }
+ 
+         // User info
+         [Required]
+diff --git a/E-commerce-Application/Services/AccountService.cs b/E-commerce-Application/Services/AccountService.cs
+index b085fba..a9afb7b 100644
+--- a/E-commerce-Application/Services/AccountService.cs
++++ b/E-commerce-Application/Services/AccountService.cs
+@@ -37,6 +37,9 @@ namespace E_commerce_Application.Services
+         }
+ 
+         // REGISTER
++        /// <summary>Role value for a customer, matching the claim mapping in TokenGenerator.</summary>
++        private const short CustomerRole = 2;
++
+         public async Task<AccountDto> RegisterAsync(RegisterAccountDto model)
+         {
+             // validation checks
+@@ -100,7 +103,9 @@ namespace E_commerce_Application.Services
+                 UserName = model.UserName,
+                 Password = hashedPassword,
+                 CreatedAt = DateTime.UtcNow,
+-                UserRole = model.UserRole,
++                // Never taken from the request: a self-registered account is a customer.
++                // Only an admin can change a role, through UpdateAccountAsync.
++                UserRole = CustomerRole,
+                 ShoppingCart = shoppingCart,
+                 Addresses = new List<Address> { address },
+                 PaymentMethods = new List<PaymentMethod> { paymentMethod }
+diff --git a/postman/E-commerce.postman_collection.json b/postman/E-commerce.postman_collection.json
+index 73be7b9..6a4c5bf 100644
+--- a/postman/E-commerce.postman_collection.json
++++ b/postman/E-commerce.postman_collection.json
+@@ -142,7 +142,7 @@
+             "description": "Creates a customer. countryId and paymentTypeId must exist in your database (payment types are seeded; countries are not).",
+             "body": {
+               "mode": "raw",
+-              "raw": "{\n  \"userName\": \"postman{{$randomInt}}\",\n  \"password\": \"Str0ng!pass1\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Tester\",\n  \"phone\": \"+201000000001\",\n  \"email\": \"postman{{$randomInt}}@example.com\",\n  \"unitNumber\": \"1\",\n  \"street\": \"Test street\",\n  \"region\": \"Cairo\",\n  \"city\": \"Cairo\",\n  \"postalCode\": \"11511\",\n  \"isAddressDefault\": true,\n  \"countryId\": 1,\n  \"paymentTypeId\": 1,\n  \"accountNumber\": \"0000000000001234\",\n  \"provider\": \"Visa\",\n  \"expiryDate\": \"2029-01-01T00:00:00Z\",\n  \"isPaymentMethodDefault\": true,\n  \"userRole\": 2\n}",
++              "raw": "{\n  \"userName\": \"postman{{$randomInt}}\",\n  \"password\": \"Str0ng!pass1\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Tester\",\n  \"phone\": \"+201000000001\",\n  \"email\": \"postman{{$randomInt}}@example.com\",\n  \"unitNumber\": \"1\",\n  \"street\": \"Test street\",\n  \"region\": \"Cairo\",\n  \"city\": \"Cairo\",\n  \"postalCode\": \"11511\",\n  \"isAddressDefault\": true,\n  \"countryId\": 1,\n  \"paymentTypeId\": 1,\n  \"accountNumber\": \"0000000000001234\",\n  \"provider\": \"Visa\",\n  \"expiryDate\": \"2029-01-01T00:00:00Z\",\n  \"isPaymentMethodDefault\": true\n}",
+               "options": {
+                 "raw": {
+                   "language": "json"
+-- 
+2.34.1
+
