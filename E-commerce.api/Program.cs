@@ -25,7 +25,7 @@ builder.Services.AddControllers();
 
 // Services Registration
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddApplicationServices();
+builder.Services.AddApplicationServices(builder.Configuration);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 

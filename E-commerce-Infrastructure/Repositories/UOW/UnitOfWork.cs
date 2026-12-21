@@ -104,6 +104,14 @@ namespace E_commerce_Infrastructure.Repositories.UOW
         public IUser Users =>
             _users ??= new UserRepo(_context);
 
+        private IPayment _payments;
+        public IPayment Payments =>
+            _payments ??= new PaymentRepo(_context);
+
+        private IPaymentWebhookEvent _paymentWebhookEvents;
+        public IPaymentWebhookEvent PaymentWebhookEvents =>
+            _paymentWebhookEvents ??= new PaymentWebhookEventRepo(_context);
+
         /* ===================== Commit ===================== */
 
         public int Complete()

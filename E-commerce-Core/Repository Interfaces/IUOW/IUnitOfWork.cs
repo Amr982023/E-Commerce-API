@@ -31,6 +31,8 @@ namespace E_commerce_Core.Interfaces.Unit_Of_Work_Interface
          IVariation Variations { get; }
          IVariationOption VariationOptions { get; }
          IUser Users { get; }
+         IPayment Payments { get; }
+         IPaymentWebhookEvent PaymentWebhookEvents { get; }
 
         int Complete(); 
         Task<int> CompleteAsync();

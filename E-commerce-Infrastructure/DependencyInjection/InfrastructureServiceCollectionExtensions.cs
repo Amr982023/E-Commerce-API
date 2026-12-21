@@ -4,7 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using E_commerce_Application.Interfaces.Security;
+using E_commerce_Application.Interfaces.Payments;
 using E_commerce_Application.Options;
+using E_commerce_Infrastructure.Payments;
 using E_commerce_Core.Interfaces;
 using E_commerce_Core.Interfaces.Unit_Of_Work_Interface;
 using E_commerce_Core.Repository_Interfaces;
@@ -45,6 +47,20 @@ namespace E_commerce_Infrastructure.DependencyInjection
 
             // Unit Of Work
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            // Payment gateway. Swapping providers is a one-line change here plus a new
+            // IPaymentGateway implementation; no service or controller changes.
+            var paymentProvider = configuration.GetValue("Payments:Provider", "Stripe") ?? "Stripe";
+            services.Configure<StripeOptions>(configuration.GetSection(StripeOptions.SectionName));
+            switch (paymentProvider.Trim().ToLowerInvariant())
+            {
+                case "stripe":
+                    services.AddScoped<IPaymentGateway, StripePaymentGateway>();
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        $"Unknown payment provider '{paymentProvider}'. Supported values: Stripe.");
+            }
 
             // Email Service
             services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
