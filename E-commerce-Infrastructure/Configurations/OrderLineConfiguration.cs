@@ -14,7 +14,7 @@ namespace E_commerce_Infrastructure.Configurations
         public void Configure(EntityTypeBuilder<OrderLine> builder)
         {
             builder.HasKey(ol => ol.Id);
-            builder.Property(ol => ol.Price).HasColumnType("decimal(18,2)").IsRequired();
+            builder.Property(ol => ol.Price).HasPrecision(18, 2).IsRequired();
             builder.Property(ol => ol.Qty).IsRequired();
             builder.Property(ol=>ol.ProductItemId).IsRequired();
             builder.HasIndex(ol => ol.ProductItemId);

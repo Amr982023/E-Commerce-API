@@ -103,8 +103,13 @@ namespace E_commerce_Infrastructure.Repositories
 
         public async Task<decimal> GetTodaySalesAsync()
         {
+            // Range predicate instead of a function on the column so the index on OrderDate
+            // can be used. "Today" is the UTC day, matching how OrderDate is stored.
+            var from = DateTime.UtcNow.Date;
+            var to = from.AddDays(1);
+
             return await _context.Orders
-                .Where(o => o.OrderDate.Date == DateTime.Today)
+                .Where(o => o.OrderDate >= from && o.OrderDate < to)
                 .SumAsync(o => o.OrderTotalCost);
         }
 

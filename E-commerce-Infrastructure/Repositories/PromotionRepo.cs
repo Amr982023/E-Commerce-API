@@ -19,7 +19,7 @@ namespace E_commerce_Infrastructure.Repositories
         public async Task<IEnumerable<Promotion>> GetActivePromotionsAsync()
         {
             return await _context.Promotions
-                .Where(p => p.StartDate <= DateTime.Now && p.EndDate >= DateTime.Now)
+                .Where(p => p.StartDate <= DateTime.UtcNow && p.EndDate >= DateTime.UtcNow)
                 .ToListAsync();
         }
 
@@ -93,7 +93,7 @@ namespace E_commerce_Infrastructure.Repositories
 
         public bool IsExpired(Promotion promo)
         {
-            return promo.EndDate < DateTime.Now;
+            return promo.EndDate < DateTime.UtcNow;
         }
 
     }

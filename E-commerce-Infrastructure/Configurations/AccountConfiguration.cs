@@ -19,7 +19,7 @@ namespace E_commerce_Infrastructure.Configurations
             builder.Property(a => a.Password).IsRequired().HasMaxLength(500);
             builder.Property(a=>a.UserId).IsRequired();
             builder.HasIndex(a => a.UserId);
-            builder.Property(a => a.CreatedAt).IsRequired().HasDefaultValueSql("GETDATE()");
+            builder.Property(a => a.CreatedAt).IsRequired().HasDefaultValueSql("now()");
             builder.Property(a => a.UserRole).IsRequired().HasDefaultValue((short)2);
 
             builder.HasOne(a => a.User)

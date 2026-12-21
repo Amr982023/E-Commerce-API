@@ -16,8 +16,8 @@ namespace E_commerce_Infrastructure.Configurations
             builder.HasKey(sm => sm.Id);
             builder.Property(sm => sm.Name)
                    .IsRequired()
-                   .HasColumnType("NVARCHAR(100)");
-            builder.Property(sm => sm.Price).HasColumnType("DECIMAL(18,2)").IsRequired();
+                   .HasMaxLength(100);
+            builder.Property(sm => sm.Price).HasPrecision(18, 2).IsRequired();
 
 
             builder.HasMany(sm => sm.ShopOrders)

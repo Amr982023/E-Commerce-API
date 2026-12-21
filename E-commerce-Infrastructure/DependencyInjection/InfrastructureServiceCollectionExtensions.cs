@@ -25,9 +25,18 @@ namespace E_commerce_Infrastructure.DependencyInjection
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             // DbContext
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
+                throw new InvalidOperationException(
+                    "ConnectionStrings:DefaultConnection is not configured. Set it with user-secrets "
+                    + "for local development, or the ConnectionStrings__DefaultConnection environment variable in deployment.");
+
             services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(
-                configuration.GetConnectionString("DefaultConnection"), b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.GetName().Name)));
+                options.UseNpgsql(connectionString, npgsql =>
+                {
+                    npgsql.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.GetName().Name);
+                    npgsql.EnableRetryOnFailure(3);
+                }));
 
 
             services.AddScoped<ITokenGenerator, TokenGenerator>();

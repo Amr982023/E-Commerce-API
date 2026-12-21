@@ -1,4 +1,4 @@
-using System.Configuration;
+﻿using System.Configuration;
 using E_commerce_Core.Interfaces;
 using E_commerce_Infrastructure;
 using E_commerce_Infrastructure.DependencyInjection;
@@ -88,6 +88,13 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Apply migrations at startup when enabled. Neon and other managed providers usually run
+// migrations from the deployment pipeline instead, so this can be switched off.
+if (builder.Configuration.GetValue("Database:AutoMigrate", true))
+{
+    await DatabaseInitializer.MigrateAsync(app.Services, app.Services.GetRequiredService<ILogger<Program>>());
+}
 
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())

@@ -46,13 +46,13 @@ namespace E_commerce_Infrastructure.Repositories
         public async Task<IEnumerable<E_commerce_Core.Models.PaymentMethod>> GetValidPaymentMethodsAsync(int accountId)
         {
             return await _context.PaymentMethods
-                .Where(pm => pm.AccountId == accountId && pm.ExpiryDate >= DateTime.Now)
+                .Where(pm => pm.AccountId == accountId && pm.ExpiryDate >= DateTime.UtcNow)
                 .ToListAsync();
         }
 
         public bool IsExpired(E_commerce_Core.Models.PaymentMethod method)
         {
-            return method.ExpiryDate < DateTime.Now;
+            return method.ExpiryDate < DateTime.UtcNow;
         }
 
         public string MaskCardNumber(string number) //remove it to service utils

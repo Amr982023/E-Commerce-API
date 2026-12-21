@@ -14,12 +14,13 @@ namespace E_commerce_Infrastructure.Configurations
         public void Configure(EntityTypeBuilder<User> builder)
         {
             builder.HasKey(u => u.Id);
-            builder.Property(u => u.FirstName).IsRequired().HasColumnType("NVARCHAR(50)");
+            builder.Property(u => u.FirstName).IsRequired().HasMaxLength(50);
             builder.HasIndex(u => u.FirstName);
-            builder.Property(u => u.LastName).IsRequired().HasColumnType("NVARCHAR(50)");
-            builder.Property(u => u.FullName).HasComputedColumnSql("[FirstName] + ' ' + [LastName]");
-            builder.Property(u => u.Phone).IsRequired().HasColumnType("NVARCHAR(15)");
-            builder.Property(u => u.Email).IsRequired().HasColumnType("NVARCHAR(100)");
+            builder.Property(u => u.LastName).IsRequired().HasMaxLength(50);
+            builder.Property(u => u.FullName)
+                   .HasComputedColumnSql("\"FirstName\" || ' ' || \"LastName\"", stored: true);
+            builder.Property(u => u.Phone).IsRequired().HasMaxLength(15);
+            builder.Property(u => u.Email).IsRequired().HasMaxLength(100);
             builder.HasIndex(u => u.Email).IsUnique();
 
             builder.HasOne(u => u.Account)

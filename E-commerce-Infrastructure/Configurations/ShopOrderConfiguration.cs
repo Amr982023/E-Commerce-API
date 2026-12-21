@@ -16,7 +16,7 @@ namespace E_commerce_Infrastructure.Configurations
            builder.HasKey(so => so.Id);
             builder.Property(so => so.OrderDate)
                   .IsRequired();
-            builder.Property(so => so.OrderTotalCost).IsRequired().HasColumnType("decimal(18,2)");
+            builder.Property(so => so.OrderTotalCost).IsRequired().HasPrecision(18, 2);
             builder.Property(so => so.UserId).IsRequired();
             builder.HasIndex(so => so.UserId);
             builder.Property(so => so.PaymentMethodId).IsRequired();
