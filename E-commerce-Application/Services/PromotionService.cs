@@ -93,6 +93,9 @@ namespace E_commerce_Application.Services
         {
             var entity = dto.Adapt<Promotion>();
 
+            // A promotion created without the flag is live, matching the entity default.
+            entity.IsActive = dto.IsActive ?? true;
+
             await _uow.Promotions.AddAsync(entity);
             await _uow.CompleteAsync();
 
@@ -111,6 +114,8 @@ namespace E_commerce_Application.Services
             if (dto.Description != null) entity.Description = dto.Description;
             if (dto.StartDate != DateTime.MinValue) entity.StartDate = dto.StartDate;
             if (dto.EndDate != DateTime.MinValue) entity.EndDate = dto.EndDate;
+            if (dto.Code != null) entity.Code = string.IsNullOrWhiteSpace(dto.Code) ? null : dto.Code.Trim();
+            if (dto.IsActive.HasValue) entity.IsActive = dto.IsActive.Value;
 
             _uow.Promotions.Update(entity);
             await _uow.CompleteAsync();
