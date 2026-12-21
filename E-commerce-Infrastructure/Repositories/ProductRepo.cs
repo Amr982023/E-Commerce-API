@@ -40,6 +40,7 @@ namespace E_commerce_Infrastructure.Repositories
         {
             return await _context.Products
                 .Where(p => p.CategoryId == categoryId)
+                .Include(p => p.ProductItems)
                 .ToListAsync();
         }
 
@@ -62,6 +63,7 @@ namespace E_commerce_Infrastructure.Repositories
         {
            return await _context.Products
                 .Where(p => p.Name.Contains(term) || p.Description.Contains(term))
+                .Include(p => p.ProductItems)
                 .Take(limit)
                 .ToListAsync();
         }

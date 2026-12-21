@@ -45,7 +45,7 @@ namespace E_commerce_Application.Services
             // Deliberately not cached: the term space is unbounded and results are cheap to read.
             var products = await _uow.Products.SearchProductsAsync(term, limit);
 
-            return products.Adapt<IEnumerable<ProductDto>>();
+            return ToCards(products);
         }
 
         // By Category
@@ -58,7 +58,7 @@ namespace E_commerce_Application.Services
                 return cached;
 
             var products = await _uow.Products.GetProductsByCategoryAsync(categoryId);
-            var dtos = products.Adapt<List<ProductDto>>();
+            var dtos = ToCards(products);
 
             await _cache.SetAsync(cacheKey, dtos);
 
@@ -104,6 +104,35 @@ namespace E_commerce_Application.Services
             await _cache.SetAsync(cacheKey, dto);
 
             return dto;
+        }
+
+        /// <summary>
+        /// Projects products onto the card shape used by catalogue grids: the cheapest item
+        /// price, the highest price for a range, and the stock left across items.
+        /// </summary>
+        private static List<ProductDto> ToCards(IEnumerable<Product> products)
+        {
+            var cards = new List<ProductDto>();
+
+            foreach (var product in products)
+            {
+                var card = product.Adapt<ProductDto>();
+                var items = product.ProductItems?.ToList() ?? new List<ProductItem>();
+
+                if (items.Count > 0)
+                {
+                    card.Price = items.Min(item => item.Price);
+                    card.MaxPrice = items.Max(item => item.Price);
+                    card.QtyInStock = items.Sum(item => item.QtyInStock);
+
+                    if (string.IsNullOrWhiteSpace(card.ProductImage))
+                        card.ProductImage = items[0].ProductImage;
+                }
+
+                cards.Add(card);
+            }
+
+            return cards;
         }
 
         public async Task<int> CreateAsync(Create_updateProductDto dto)
