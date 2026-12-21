@@ -23,13 +23,14 @@ namespace E_commerce_Infrastructure
                 await db.Database.MigrateAsync(cancellationToken);
             }
 
-            // Reference data is inserted with explicit ids, so advance the identity sequences
-            // past the seeded rows; otherwise the first application insert collides.
+            // Reference data is inserted with explicit ids. EF restarts the identity sequence for
+            // seeded rows, and this keeps it correct if a row was ever added by hand.
             await db.Database.ExecuteSqlRawAsync(
-                "SELECT setval(pg_get_serial_sequence('\"OrderStatuses\"', '\"Id\"'), COALESCE((SELECT MAX(\"Id\") FROM \"OrderStatuses\"), 1));",
+                """SELECT setval(pg_get_serial_sequence('"OrderStatuses"', 'Id'), COALESCE((SELECT MAX("Id") FROM "OrderStatuses"), 1));""",
                 cancellationToken);
+
             await db.Database.ExecuteSqlRawAsync(
-                "SELECT setval(pg_get_serial_sequence('\"PaymentTypes\"', '\"Id\"'), COALESCE((SELECT MAX(\"Id\") FROM \"PaymentTypes\"), 1));",
+                """SELECT setval(pg_get_serial_sequence('"PaymentTypes"', 'Id'), COALESCE((SELECT MAX("Id") FROM "PaymentTypes"), 1));""",
                 cancellationToken);
 
             var statuses = await db.OrderStatuses.AsNoTracking().CountAsync(cancellationToken);

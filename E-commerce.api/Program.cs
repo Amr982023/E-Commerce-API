@@ -1,45 +1,51 @@
-﻿using System.Configuration;
-using E_commerce_Core.Interfaces;
+using E_commerce.api.HealthChecks;
+using E_commerce.api.Middlewares;
+using E_commerce_Application.DependencyInjection;
 using E_commerce_Infrastructure;
 using E_commerce_Infrastructure.DependencyInjection;
-using E_commerce_Infrastructure.Repositories.Generic;
-using Microsoft.EntityFrameworkCore;
-using E_commerce_Application.DependencyInjection;
-using Microsoft.AspNetCore.RateLimiting;
-using E_commerce.api;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using E_commerce_Application.Services;
-using E_commerce_Application.Options;
-using E_commerce.api.Middlewares;
-using Serilog;
-using Microsoft.OpenApi.Models;
 using E_commerce_Infrastructure.Repositories.JWT;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ------------------------- Logging -------------------------
+// Serilog is configured from appsettings; the console sink is a safe default if the
+// section is missing.
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
 
+// ------------------------- Services -------------------------
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
-// Services Registration
+// Validation failures come back as ProblemDetails with a field-by-field dictionary instead
+// of a bare ModelState payload.
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var problem = new ValidationProblemDetails(context.ModelState)
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = "Validation failed",
+            Instance = context.HttpContext.Request.Path
+        };
+        problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+
+        return new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
+    };
+});
+
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplicationServices(builder.Configuration);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
-Log.Logger = new LoggerConfiguration()
-    .MinimumLevel.Information()              
-    .Enrich.FromLogContext()
-    .WriteTo.Console()
-    .WriteTo.File(
-        path: "Logs/log-.txt",
-        rollingInterval: RollingInterval.Day
-    )
-    .CreateLogger();
-
-builder.Host.UseSerilog();
 
 builder.Services.AddJwtServices(builder.Configuration, "Jwt");
 
@@ -70,14 +76,15 @@ builder.Services
     // Users
     .AddPolicy("ManageUsers", policy =>
         policy.RequireRole("Admin"))
-// Users
+
     .AddPolicy("ManageAccounts", policy =>
-        policy.RequireRole("Admin","Seller", "Customer"));
+        policy.RequireRole("Admin", "Seller", "Customer"));
 
-
-// Rate limiter configuration
+// ------------------------- Rate limiting -------------------------
 builder.Services.AddRateLimiter(options =>
 {
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
     options.AddFixedWindowLimiter("fixed", opt =>
     {
         opt.Window = TimeSpan.FromSeconds(10);
@@ -85,10 +92,16 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
+// ------------------------- Health checks -------------------------
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<ApplicationDbContext>("database", tags: new[] { "ready" })
+    .AddCheck<RedisHealthCheck>("redis", tags: new[] { "ready" });
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// ------------------------- Startup work -------------------------
 // Apply migrations at startup when enabled. Neon and other managed providers usually run
 // migrations from the deployment pipeline instead, so this can be switched off.
 if (builder.Configuration.GetValue("Database:AutoMigrate", true))
@@ -96,21 +109,22 @@ if (builder.Configuration.GetValue("Database:AutoMigrate", true))
     await DatabaseInitializer.MigrateAsync(app.Services, app.Services.GetRequiredService<ILogger<Program>>());
 }
 
-// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.MapOpenApi();
-//}
-
-if (app.Environment.IsDevelopment())
+// ------------------------- Pipeline -------------------------
+// Behind a container or reverse proxy the scheme and client IP arrive in headers; without
+// this, HTTPS redirection loops and rate limiting sees the proxy address.
+app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
 
 app.UseMiddleware<ExceptionMiddleware>();
 
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
+
 app.UseHttpsRedirection();
+
+app.UseSerilogRequestLogging();
 
 app.UseRateLimiter();
 
@@ -118,6 +132,20 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
+// Swagger is exposed in development, or anywhere Swagger:Enabled is set explicitly.
+if (app.Environment.IsDevelopment() || builder.Configuration.GetValue("Swagger:Enabled", false))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.MapControllers();
 
+// Liveness answers without touching dependencies; readiness checks the database and the cache.
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+
 app.Run();
+
+/// <summary>Exposed so integration tests can host the real pipeline with WebApplicationFactory.</summary>
+public partial class Program;
