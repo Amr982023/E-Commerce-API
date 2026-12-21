@@ -23,6 +23,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= GET BY ID =========================
         // GET: api/variation/5
+        [AllowAnonymous]
         [HttpGet("{id:int}")]
         [ProducesResponseType(typeof(VariationDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -43,6 +44,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= GET WITH OPTIONS =========================
         // GET: api/variation/5/options
+        [AllowAnonymous]
         [HttpGet("{variationId:int}/options")]
         [ProducesResponseType(typeof(VariationWithOptionsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -62,6 +64,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= VARIATIONS FOR PRODUCT ITEM =========================
         // GET: api/variation/productitem/25
+        [AllowAnonymous]
         [HttpGet("productitem/{productItemId:int}")]
         [ProducesResponseType(typeof(IEnumerable<VariationDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -78,6 +81,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= OPTIONS FOR PRODUCT + VARIATION =========================
         // GET: api/variation/product/10/variation/5/options
+        [AllowAnonymous]
         [HttpGet("product/{productId:int}/variation/{variationId:int}/options")]
         [ProducesResponseType(typeof(IEnumerable<VariationOptionsDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -180,6 +184,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= VARIATION TREE FOR PRODUCT =========================
         // GET: api/variation/product/10/tree
+        [AllowAnonymous]
         [HttpGet("product/{productId:int}/tree")]
         [ProducesResponseType(typeof(IEnumerable<VariationWithOptionsDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

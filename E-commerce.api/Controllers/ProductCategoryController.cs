@@ -19,6 +19,7 @@ namespace E_commerce.api.Controllers
         }
 
         // GET: api/productcategory/parents
+        [AllowAnonymous]
         [HttpGet("parents")]
         [ProducesResponseType(typeof(IEnumerable<CategoryDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<CategoryDto>>> GetParents()
@@ -30,6 +31,7 @@ namespace E_commerce.api.Controllers
 
 
         // GET: api/productcategory/{parentId}/children
+        [AllowAnonymous]
         [HttpGet("{parentId:int}/children")]
         [ProducesResponseType(typeof(IEnumerable<CategoryDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<CategoryDto>>> GetChildren(int parentId)
@@ -42,6 +44,7 @@ namespace E_commerce.api.Controllers
 
 
         // GET: api/productcategory/{categoryId}/has-children
+        [AllowAnonymous]
         [HttpGet("{categoryId:int}/has-children")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public async Task<ActionResult<bool>> HasChildren(int categoryId)
@@ -53,6 +56,7 @@ namespace E_commerce.api.Controllers
 
 
         // GET: api/productcategory/{categoryId}/has-products
+        [AllowAnonymous]
         [HttpGet("{categoryId:int}/has-products")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public async Task<ActionResult<bool>> HasProducts(int categoryId)
@@ -76,6 +80,7 @@ namespace E_commerce.api.Controllers
 
 
         // GET: api/productcategory/tree
+        [AllowAnonymous]
         [HttpGet("tree")]
         [ProducesResponseType(typeof(IEnumerable<ProductCategoryTreeDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<ProductCategoryTreeDto>>> GetTree()

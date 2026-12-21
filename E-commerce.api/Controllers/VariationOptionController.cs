@@ -22,6 +22,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= OPTIONS FOR VARIATION =========================
         // GET: api/variationoption/variation/5
+        [AllowAnonymous]
         [HttpGet("variation/{variationId:int}")]
         [ProducesResponseType(typeof(IEnumerable<VariationOptionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -39,6 +40,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= OPTIONS FOR PRODUCT + VARIATION =========================
         // GET: api/variationoption/product/10/variation/5
+        [AllowAnonymous]
         [HttpGet("product/{productId:int}/variation/{variationId:int}")]
         [ProducesResponseType(typeof(IEnumerable<VariationOptionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -59,6 +61,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= OPTIONS FOR PRODUCT ITEM (SKU) =========================
         // GET: api/variationoption/OptionsForProductItem/25
+        [AllowAnonymous]
         [HttpGet("OptionsForProductItem/{productItemId:int}")]
         [ProducesResponseType(typeof(IEnumerable<VariationOptionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

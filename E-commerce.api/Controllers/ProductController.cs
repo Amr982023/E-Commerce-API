@@ -23,6 +23,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= GET BY ID (SIMPLE) =========================
         // GET: api/product/5
+        [AllowAnonymous]
         [HttpGet("{id:int}")]
         [ProducesResponseType(typeof(ProductDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -85,6 +86,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= GET FULL DETAILS =========================
         // GET: api/product/5/details
+        [AllowAnonymous]
         [HttpGet("{id:int}/details")]
         [ProducesResponseType(typeof(ProductDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -120,6 +122,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= BY CATEGORY =========================
         // GET: api/product/category/3
+        [AllowAnonymous]
         [HttpGet("category/{categoryId:int}")]
         [ProducesResponseType(typeof(IEnumerable<ProductDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -171,6 +174,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= EXISTS =========================
         // GET: api/product/exists/5
+        [AllowAnonymous]
         [HttpGet("exists/{productId:int}")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

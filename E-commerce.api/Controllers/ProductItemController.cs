@@ -22,6 +22,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= GET BY ID WITH DETAILS =========================
         // GET: api/productitem/5/details
+        [AllowAnonymous]
         [HttpGet("{id:int}/details")]
         [ProducesResponseType(typeof(ProductItemDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -39,6 +40,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= GET ALL SKUs FOR PRODUCT =========================
         // GET: api/productitem/product/10
+        [AllowAnonymous]
         [HttpGet("product/{productId:int}")]
         [ProducesResponseType(typeof(IEnumerable<ProductItemDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -56,6 +58,7 @@ namespace E_commerce.api.Controllers
         // ========================= GET ITEMS BY OPTIONS =========================
         // POST: api/productitem/product/10/options
         // Body: { "optionIds": [1,2,3] }
+        [AllowAnonymous]
         [HttpPost("product/{productId:int}/options")]
         [ProducesResponseType(typeof(IEnumerable<ProductItemDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -75,6 +78,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= STOCK =========================
         // GET: api/productitem/5/stock?qty=2
+        [AllowAnonymous]
         [HttpGet("stock/{productItemId:int}")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -122,6 +126,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= PRICE =========================
         // GET: api/productitem/5/price
+        [AllowAnonymous]
         [HttpGet("price/{productItemId:int}")]
         [ProducesResponseType(typeof(decimal), StatusCodes.Status200OK)]
         public async Task<ActionResult<decimal>> GetPrice(int productItemId)
@@ -135,6 +140,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= IMAGES =========================
         // GET: api/productitem/5/images
+        [AllowAnonymous]
         [HttpGet("images/{productItemId:int}")]
         [ProducesResponseType(typeof(IEnumerable<string>), StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<string>>> GetImages(int productItemId)
@@ -164,6 +170,7 @@ namespace E_commerce.api.Controllers
         // ========================= AVAILABLE COLORS =========================
         // GET: api/productitem/product/10/colors
         [HttpGet("product/{productId:int}/colors")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(IEnumerable<E_commerce_Application.DTOs.VariationOptionDTOs.VariationOptionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<IEnumerable<E_commerce_Application.DTOs.VariationOptionDTOs.VariationOptionDto>>> GetAvailableColors(int productId)
@@ -178,6 +185,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= STOCK SUMMARY =========================
         // GET: api/productitem/product/10/stock-summary
+        [AllowAnonymous]
         [HttpGet("product/{productId:int}/stock-summary")]
         [ProducesResponseType(typeof(ProductItemStockDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

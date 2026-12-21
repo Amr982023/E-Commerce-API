@@ -21,6 +21,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= GET ACTIVE PROMOTIONS =========================
         // GET: api/promotion/active
+        [AllowAnonymous]
         [HttpGet("active")]
         [ProducesResponseType(typeof(IEnumerable<PromotionDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<PromotionDto>>> GetActive()
@@ -34,6 +35,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= BY CATEGORY =========================
         // GET: api/promotion/category/3
+        [AllowAnonymous]
         [HttpGet("category/{categoryId:int}")]
         [ProducesResponseType(typeof(IEnumerable<PromotionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -50,6 +52,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= BY PRODUCT =========================
         // GET: api/promotion/product/10
+        [AllowAnonymous]
         [HttpGet("product/{productId:int}")]
         [ProducesResponseType(typeof(IEnumerable<PromotionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -67,6 +70,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= BY PRODUCT ITEM (SKU) =========================
         // GET: api/promotion/productitem/25
+        [AllowAnonymous]
         [HttpGet("productitem/{productItemId:int}")]
         [ProducesResponseType(typeof(IEnumerable<PromotionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

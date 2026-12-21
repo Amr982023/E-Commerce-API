@@ -24,6 +24,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= REVIEWS FOR PRODUCT ITEM =========================
         // GET: api/userreview/productitem/12
+        [AllowAnonymous]
         [HttpGet("productitem/{productItemId:int}")]
         [ProducesResponseType(typeof(IEnumerable<ReviewDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -41,6 +42,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= RECENT REVIEWS FOR PRODUCT =========================
         // GET: api/userreview/product/5/recent?limit=10
+        [AllowAnonymous]
         [HttpGet("product/{productId:int}/recent")]
         [ProducesResponseType(typeof(IEnumerable<ReviewDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -57,6 +59,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= REVIEWS WITH USER =========================
         // GET: api/userreview/productitem/12/with-user
+        [AllowAnonymous]
         [HttpGet("productitem/{productItemId:int}/with-user")]
         [ProducesResponseType(typeof(IEnumerable<ReviewDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -113,6 +116,7 @@ namespace E_commerce.api.Controllers
 
         // ========================= TOP RATED PRODUCTS =========================
         // GET: api/userreview/top-rated?limit=10
+        [AllowAnonymous]
         [HttpGet("top-rated")]
         [ProducesResponseType(typeof(IEnumerable<TopRatedProductDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
