@@ -23,10 +23,46 @@ namespace E_commerce_Application.Services
         }
 
         // Get full cart
+        // Mapped by hand: CartDto reads CartId, SKU, ProductName, ProductImage and UnitPrice,
+        // none of which exist on ShoppingCartItem under those names, so a convention-based
+        // map left the cart page without names, prices or a subtotal.
         public async Task<CartDto> GetCartAsync(int accountId)
         {
             var cart = await _uow.ShoppingCarts.GetCartWithItemsAsync(accountId);
-            return cart.Adapt<CartDto>();
+
+            if (cart is null)
+            {
+                return new CartDto
+                {
+                    CartId = 0,
+                    AccountId = accountId,
+                    Items = new List<CartItemDto>(),
+                    TotalQuantity = 0,
+                    Subtotal = 0m
+                };
+            }
+
+            var items = cart.Items?
+                .Where(item => item.ProductItem is not null)
+                .Select(item => new CartItemDto
+                {
+                    ProductItemId = item.ProductItemId,
+                    SKU = item.ProductItem.SKU,
+                    ProductName = item.ProductItem.Product?.Name,
+                    ProductImage = item.ProductItem.ProductImage,
+                    Qty = item.Qty,
+                    UnitPrice = item.ProductItem.Price
+                })
+                .ToList() ?? new List<CartItemDto>();
+
+            return new CartDto
+            {
+                CartId = cart.Id,
+                AccountId = cart.AccountId,
+                Items = items,
+                TotalQuantity = items.Sum(item => item.Qty),
+                Subtotal = Math.Round(items.Sum(item => item.LineTotal), 2, MidpointRounding.AwayFromZero)
+            };
         }
 
         // Add item to cart
