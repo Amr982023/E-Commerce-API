@@ -61,9 +61,14 @@ namespace E_commerce_Infrastructure.DependencyInjection
                 case "stripe":
                     services.AddScoped<IPaymentGateway, StripePaymentGateway>();
                     break;
+                case "simulated":
+                    // Local demos and the storefront's own end-to-end tests: no Stripe account,
+                    // unsigned webhook payloads. Never use it where money is real.
+                    services.AddScoped<IPaymentGateway, SimulatedPaymentGateway>();
+                    break;
                 default:
                     throw new InvalidOperationException(
-                        $"Unknown payment provider '{paymentProvider}'. Supported values: Stripe.");
+                        $"Unknown payment provider '{paymentProvider}'. Supported values: Stripe, Simulated.");
             }
 
             // Catalogue caching (Redis when configured, in-memory otherwise)
