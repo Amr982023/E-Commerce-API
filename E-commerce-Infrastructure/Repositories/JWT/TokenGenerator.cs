@@ -1,25 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
 using System.Security.Claims;
 using System.Text;
-using System.Threading.Tasks;
 using E_commerce_Application.Dtos.AccountDTOs;
 using E_commerce_Application.Interfaces.Security;
 using E_commerce_Application.Options;
-using E_commerce_Application.Services;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace E_commerce_Infrastructure.Repositories.JWT
 {
     public class TokenGenerator : ITokenGenerator
     {
-        private readonly IConfiguration _configuration;
-        public TokenGenerator(IConfiguration configuration)
+        private readonly JwtOptions _options;
+
+        public TokenGenerator(IOptions<JwtOptions> options)
         {
-            _configuration = configuration;
+            _options = options.Value;
+            _options.Validate();
         }
 
         string GetRole(short role)
@@ -30,21 +27,23 @@ namespace E_commerce_Infrastructure.Repositories.JWT
                 2 => "Customer",
                 3 => "Seller",
                 4 => "Delivery",
-                5 => "Support"
+                5 => "Support",
+                _ => "Customer"
             };
         }
 
         public string GenerateToken(AccountDto account)
         {
             var TokenHandler = new JwtSecurityTokenHandler();
-            var options = _configuration.GetSection("Jwt").Get<JwtOptions>();
 
             var TokenDescriptor = new SecurityTokenDescriptor
             {
-                Issuer = options.Issuer,
-                Audience = options.Audience,
-                Expires = DateTime.UtcNow.AddMinutes(options.Lifetime),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.SigningKey)), SecurityAlgorithms.HmacSha256Signature),
+                Issuer = _options.Issuer,
+                Audience = _options.Audience,
+                Expires = DateTime.UtcNow.AddMinutes(_options.Lifetime),
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey)),
+                    SecurityAlgorithms.HmacSha256Signature),
                 Subject = new ClaimsIdentity(new Claim[]
                 {
                     new(ClaimTypes.NameIdentifier , account.Id.ToString()),
@@ -58,6 +57,5 @@ namespace E_commerce_Infrastructure.Repositories.JWT
             var jwt = TokenHandler.WriteToken(Token);
             return jwt;
         }
-
     }
 }

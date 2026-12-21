@@ -87,9 +87,21 @@ Access the API via:
 
 https://localhost:{port}/api
 
-Admin Account:
-Username : User1
-Password : Amr@1234
+### Configuration and secrets
+
+No credential is stored in this repository. Supply the following at run time:
+
+| Setting | How |
+| --- | --- |
+| `ConnectionStrings:DefaultConnection` | user-secrets locally, environment variable `ConnectionStrings__DefaultConnection` in deployment |
+| `Jwt:SigningKey` | user-secrets locally, secret store in deployment. Generate a new one; the old key was published and is compromised |
+| `Email:*` | user-secrets or environment variables |
+
+```bash
+dotnet user-secrets init --project E-commerce.api
+dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)" --project E-commerce.api
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;Database=...;Username=...;Password=..." --project E-commerce.api
+```
 
 📌 Future Enhancements
 
